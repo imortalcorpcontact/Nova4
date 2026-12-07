@@ -7,3 +7,16 @@
 __pycache__/
 .venv/
 .git/
+
+# Frontend and Android build outputs
+node_modules/
+dist/
+website/frontend/android/
+*.log
+
+# Python packaging and test outputs
+.pytest_cache/
+build/
+*.spec
+app/desktop/dist/
+app/desktop/build/
