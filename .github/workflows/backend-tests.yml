@@ -1,0 +1,22 @@
+name: Nova4 API checks
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, build/platform-foundation]
+    paths: ["app/backend/**", ".github/workflows/backend-tests.yml"]
+  pull_request:
+    paths: ["app/backend/**"]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r app/backend/requirements.txt pytest httpx
+      - name: Test API
+        working-directory: app/backend
+        run: PYTHONPATH=. pytest -q
