@@ -1,0 +1,36 @@
+# Nova4 — Imortal Corp
+
+Assistant IA francophone basé sur Qwen2.5-1.5B-Instruct.
+
+## Trois clients, un moteur
+- Windows : application PySide6 compilée en Nova4.exe.
+- Web : interface React/Vite.
+- Android : application Capacitor compilée en APK.
+- API commune : FastAPI et adaptateur PEFT facultatif.
+
+Cette branche crée le socle technique et les workflows de compilation. Elle ne constitue pas encore une mise en production : un serveur d'inférence doit être hébergé et configuré, puis les binaires doivent réussir leurs tests.
+
+## Démarrage API
+Depuis app/backend :
+1. Installer Python 3.11 ou supérieur.
+2. Installer les dépendances avec pip install -r requirements.txt.
+3. Lancer uvicorn nova_api.main:app --reload --host 127.0.0.1 --port 8000.
+
+Sans poids chargés, /health reste disponible et /api/chat renvoie une erreur 503 explicite. Le modèle est chargé au premier message.
+Variables : NOVA_MODEL_ID, NOVA_ADAPTER_PATH, NOVA_DEVICE (auto/cpu/cuda), NOVA_MAX_NEW_TOKENS, NOVA_CORS_ORIGINS.
+
+Le modèle de base est téléchargé depuis Hugging Face au premier chargement. L'adaptateur par défaut pointe vers checkpoints/scientific_correction_v2/checkpoint-20, candidat expérimental à comparer avec les autres adaptateurs avant production.
+
+## Web
+Depuis website/frontend : npm install puis npm run dev.
+L'adresse API peut être configurée avec VITE_NOVA_API_URL ou dans les réglages de l'interface.
+
+## Windows
+Depuis app/desktop : pip install -r requirements.txt puis python main.py.
+Le client se connecte à l'API configurée, par défaut http://127.0.0.1:8000. GitHub Actions construit le EXE sur Windows.
+
+## Android
+Le workflow GitHub Actions génère le projet natif Capacitor et construit un APK debug téléchargeable dans les artefacts du workflow.
+
+## Important
+GitHub Pages peut héberger le frontend, mais ne fait pas tourner le modèle IA. Un serveur backend accessible en HTTPS est indispensable pour les clients web et mobile. Pour une mise en production, restreindre CORS aux domaines autorisés, ajouter authentification et limitation de débit, et ne jamais placer de secret dans le frontend.
