@@ -15,7 +15,7 @@ export default function App() {
 
   useEffect(() => {
     localStorage.setItem("nova4_api_url", apiUrl);
-    const check = () => fetch(apiUrl.replace(/\\/$/, "") + "/health")
+    const check = () => fetch(apiUrl.replace(/\/$/, "") + "/health")
       .then(r => r.ok ? r.json() : Promise.reject())
       .then(() => setOnline(true)).catch(() => setOnline(false));
     check();
@@ -33,7 +33,7 @@ export default function App() {
     setDraft("");
     setBusy(true);
     try {
-      const response = await fetch(apiUrl.replace(/\\/$/, "") + "/api/chat", {
+      const response = await fetch(apiUrl.replace(/\/$/, "") + "/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ messages: next, max_new_tokens: 384 })
