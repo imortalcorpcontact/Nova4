@@ -69,10 +69,20 @@ class NovaEngine:
 
             self._tokenizer, self._model, self._device = tokenizer, model, device
 
-    def generate(self, messages: list[dict[str, str]], max_new_tokens: int = 384) -> str:
+    def generate(
+        self,
+        messages: list[dict[str, str]],
+        max_new_tokens: int = 384,
+        temperature: float = 0.7,
+        top_p: float = 0.9,
+        instructions: str = "",
+    ) -> str:
         self.load()
         import torch
-        normalized = [{"role": "system", "content": SYSTEM_PROMPT}]
+        system_prompt = SYSTEM_PROMPT
+        if instructions.strip():
+            system_prompt += "\\n\\nConsignes personnelles de l'utilisateur (à suivre si elles ne contredisent pas les règles précédentes) :\\n" + instructions.strip()[:2000]
+        normalized = [{"role": "system", "content": system_prompt}]
         for item in messages[-24:]:
             role, content = item.get("role"), item.get("content")
             if role in {"user", "assistant"} and isinstance(content, str) and content.strip():
@@ -86,7 +96,9 @@ class NovaEngine:
                 output = self._model.generate(
                     inputs,
                     max_new_tokens=max(16, min(max_new_tokens, 1024)),
-                    do_sample=True, temperature=0.7, top_p=0.9,
+                    do_sample=True,
+                    temperature=max(0.1, min(float(temperature), 1.5)),
+                    top_p=max(0.1, min(float(top_p), 1.0)),
                     repetition_penalty=1.08,
                     pad_token_id=self._tokenizer.eos_token_id,
                 )
