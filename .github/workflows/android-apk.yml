@@ -1,9 +1,6 @@
 name: Build Nova4 Android APK
 on:
   workflow_dispatch:
-  push:
-    branches: [main, build/platform-foundation]
-    paths: ["website/frontend/**", ".github/workflows/android-apk.yml"]
 permissions:
   contents: read
 jobs:
