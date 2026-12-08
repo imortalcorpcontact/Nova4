@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Bot, Send, Settings2, Sparkles, Wifi, WifiOff, Plus, Search, MessageSquare, Trash2, Menu, X } from "lucide-react";
+import { Send, Settings2, Sparkles, Wifi, WifiOff, Plus, Search, MessageSquare, Trash2, Menu, X, Download, Upload } from "lucide-react";
 
 type Message = { role: "user" | "assistant"; content: string };
 type Chat = { id: string; title: string; updatedAt: number; messages: Message[] };
@@ -23,6 +23,7 @@ export default function App() {
   const [query, setQuery] = useState("");
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const bottom = useRef<HTMLDivElement>(null);
+  const importRef = useRef<HTMLInputElement>(null);
   const activeChat = chats.find(c => c.id === activeId);
   const messages = activeChat?.messages || [];
 
@@ -59,6 +60,26 @@ export default function App() {
       setChats(prev => prev.map(c => c.id === chat!.id ? { ...c, messages: [...next, { role: "assistant", content: "Je n'arrive pas à joindre le moteur Nova4. Vérifie l'adresse de l'API.\n\nDétail : " + reason }], updatedAt: Date.now() } : c));
     } finally { setBusy(false); }
   }
+  function exportHistory() {
+    const blob = new Blob([JSON.stringify({ version: 1, exportedAt: new Date().toISOString(), conversations: chats }, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob); const link = document.createElement("a");
+    link.href = url; link.download = "nova4-conversations.json"; link.click(); URL.revokeObjectURL(url);
+  }
+  async function importHistory(file?: File) {
+    if (!file) return;
+    try {
+      const parsed = JSON.parse(await file.text());
+      const incoming = Array.isArray(parsed) ? parsed : parsed.conversations;
+      if (!Array.isArray(incoming)) throw new Error("Format de sauvegarde invalide.");
+      const valid = incoming.filter((c: any) => c && typeof c.title === "string" && Array.isArray(c.messages))
+        .map((c: any) => ({ id: crypto.randomUUID(), title: c.title.slice(0, 100), updatedAt: Number(c.updatedAt) || Date.now(),
+          messages: c.messages.filter((m: any) => (m.role === "user" || m.role === "assistant") && typeof m.content === "string")
+            .map((m: any) => ({ role: m.role, content: m.content.slice(0, 12000) })) }));
+      if (!valid.length) throw new Error("Aucune conversation exploitable dans ce fichier.");
+      setChats(prev => [...valid, ...prev]); setActiveId(valid[0].id); setQuery("");
+    } catch (e) { alert(e instanceof Error ? e.message : "Impossible d'importer cette sauvegarde."); }
+    finally { if (importRef.current) importRef.current.value = ""; }
+  }
   const filtered = useMemo(() => chats.filter(c => c.title.toLowerCase().includes(query.toLowerCase())).sort((a,b) => b.updatedAt-a.updatedAt), [chats, query]);
 
   return <main className="shell">
@@ -66,6 +87,7 @@ export default function App() {
     <aside className={"sidebar " + (sidebarOpen ? "open" : "")}>
       <div className="brand"><div className="brand-mark"><Sparkles size={21}/></div><div><b>Nova4</b><small>IMORTAL CORP</small></div><button className="close-sidebar" onClick={() => setSidebarOpen(false)}><X size={18}/></button></div>
       <button className="new-chat" onClick={newChat}><Plus size={17}/> Nouvelle discussion</button>
+      <div className="history-tools"><button onClick={exportHistory} disabled={!chats.length}><Download size={14}/> Exporter</button><button onClick={() => importRef.current?.click()}><Upload size={14}/> Importer</button><input ref={importRef} type="file" accept="application/json,.json" hidden onChange={e => importHistory(e.target.files?.[0])}/></div>
       <div className="history-heading">HISTORIQUE <span>{chats.length}</span></div>
       <div className="history-search"><Search size={15}/><input value={query} onChange={e => setQuery(e.target.value)} placeholder="Rechercher…"/></div>
       <div className="history-list">
