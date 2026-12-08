@@ -81,7 +81,7 @@ class NovaEngine:
         import torch
         system_prompt = SYSTEM_PROMPT
         if instructions.strip():
-            system_prompt += "\\n\\nConsignes personnelles de l'utilisateur (à suivre si elles ne contredisent pas les règles précédentes) :\\n" + instructions.strip()[:2000]
+            system_prompt += "\n\nConsignes personnelles de l'utilisateur (à suivre si elles ne contredisent pas les règles précédentes) :\n" + instructions.strip()[:2000]
         normalized = [{"role": "system", "content": system_prompt}]
         for item in messages[-24:]:
             role, content = item.get("role"), item.get("content")
