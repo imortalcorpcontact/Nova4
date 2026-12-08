@@ -20,6 +20,18 @@ const DEFAULT_API = import.meta.env.VITE_NOVA_API_URL || "http://127.0.0.1:8000"
 const STORAGE_KEY = "nova4_conversations_v2"; // Historique local des conversations
 const makeChat = (): Chat => ({ id: crypto.randomUUID(), title: "Nouvelle discussion", updatedAt: Date.now(), messages: [] });
 
+// Le stockage local peut être saturé ou indisponible (QuotaExceededError).
+// Une erreur de sauvegarde ne doit jamais faire planter l'interface.
+function persistLocal(key: string, value: string) {
+  try {
+    localStorage.setItem(key, value);
+    return true;
+  } catch (error) {
+    console.warn("Nova4: sauvegarde locale impossible", error);
+    return false;
+  }
+}
+
 export default function App() {
   const [apiUrl, setApiUrl] = useState(() => localStorage.getItem("nova4_api_url") || DEFAULT_API);
   const [chats, setChats] = useState<Chat[]>(() => {
@@ -40,9 +52,9 @@ export default function App() {
   const activeChat = chats.find(c => c.id === activeId);
   const messages = activeChat?.messages || [];
 
-  useEffect(() => { localStorage.setItem(STORAGE_KEY, JSON.stringify(chats)); }, [chats]);
+  useEffect(() => { persistLocal(STORAGE_KEY, JSON.stringify(chats)); }, [chats]);
   useEffect(() => {
-    localStorage.setItem("nova4_api_url", apiUrl);
+    persistLocal("nova4_api_url", apiUrl);
     const check = () => fetch(apiUrl.replace(/\/$/, "") + "/health").then(r => r.ok ? r.json() : Promise.reject()).then(() => setOnline(true)).catch(() => setOnline(false));
     check(); const id = window.setInterval(check, 30000); return () => window.clearInterval(id);
   }, [apiUrl]);
