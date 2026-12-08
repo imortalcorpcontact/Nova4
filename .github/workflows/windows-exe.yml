@@ -1,0 +1,29 @@
+name: Build Nova4 Windows EXE
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, build/platform-foundation]
+    paths: ["app/desktop/**", ".github/workflows/windows-exe.yml"]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install desktop dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r app/desktop/requirements.txt
+      - name: Build executable
+        working-directory: app/desktop
+        run: pyinstaller --noconfirm --clean --onefile --windowed --name Nova4 main.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Nova4-Windows
+          path: app/desktop/dist/Nova4.exe
+          if-no-files-found: error
+          retention-days: 14

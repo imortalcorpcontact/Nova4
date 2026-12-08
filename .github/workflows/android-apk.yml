@@ -1,0 +1,40 @@
+name: Build Nova4 Android APK
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, build/platform-foundation]
+    paths: ["website/frontend/**", ".github/workflows/android-apk.yml"]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Install dependencies
+        working-directory: website/frontend
+        run: npm install
+      - name: Build web assets
+        working-directory: website/frontend
+        run: npm run build
+      - name: Generate Android project
+        working-directory: website/frontend
+        run: npx cap add android
+      - name: Build debug APK
+        working-directory: website/frontend/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Nova4-Android-APK
+          path: website/frontend/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14

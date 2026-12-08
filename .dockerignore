@@ -1,0 +1,10 @@
+.git
+.github
+checkpoints
+website
+app/desktop
+**/__pycache__
+**/.pytest_cache
+**/.venv
+**/node_modules
+*.pyc
