@@ -6,7 +6,7 @@ from PySide6.QtCore import Qt, QThread, Signal
 from PySide6.QtGui import QFont
 from PySide6.QtWidgets import (QApplication, QHBoxLayout, QLabel, QLineEdit, QMainWindow,
     QPushButton, QPlainTextEdit, QVBoxLayout, QWidget, QListWidget, QListWidgetItem,
-    QSplitter, QMessageBox, QInputDialog)
+    QSplitter, QMessageBox, QInputDialog, QFileDialog)
 
 DEFAULT_API = os.getenv("NOVA_API_URL", "http://127.0.0.1:8000")
 DATA_DIR = os.path.join(os.getenv("APPDATA", os.path.expanduser("~")), "Nova4")
@@ -38,6 +38,10 @@ class NovaWindow(QMainWindow):
         brand = QLabel("✦  Nova4"); brand.setObjectName("brand"); side.addWidget(brand)
         sub = QLabel("IMORTAL CORP  ·  ASSISTANT IA"); sub.setObjectName("subbrand"); side.addWidget(sub)
         self.new_btn = QPushButton("＋   Nouvelle discussion"); self.new_btn.setObjectName("primary"); self.new_btn.clicked.connect(self.new_chat); side.addWidget(self.new_btn)
+        history_actions = QHBoxLayout()
+        export_btn = QPushButton("↓  Exporter"); export_btn.clicked.connect(self.export_chat); history_actions.addWidget(export_btn)
+        delete_btn = QPushButton("Supprimer"); delete_btn.clicked.connect(self.delete_chat); history_actions.addWidget(delete_btn)
+        side.addLayout(history_actions)
         self.search = QLineEdit(); self.search.setPlaceholderText("⌕  Rechercher dans l'historique…"); self.search.textChanged.connect(self.refresh_history); side.addWidget(self.search)
         hlabel = QLabel("HISTORIQUE"); hlabel.setObjectName("section"); side.addWidget(hlabel)
         self.history = QListWidget(); self.history.itemClicked.connect(self.open_chat); side.addWidget(self.history,1)
@@ -106,6 +110,27 @@ class NovaWindow(QMainWindow):
         self.chats.insert(0,c); self.active_id=c["id"]; self.save_history(); self.refresh_history(); self.render_chat()
     def open_chat(self, item):
         self.active_id = item.data(Qt.UserRole); self.render_chat()
+    def export_chat(self):
+        c = self.current()
+        if not c: return
+        path, _ = QFileDialog.getSaveFileName(self, "Exporter la conversation", "nova4-conversation.md", "Markdown (*.md);;JSON (*.json)")
+        if not path: return
+        try:
+            if path.lower().endswith(".json"):
+                content = json.dumps(c, ensure_ascii=False, indent=2)
+            else:
+                content = "# " + c["title"] + "\n\n" + "\n\n".join(("**Vous**" if m["role"]=="user" else "**Nova**") + "\n\n" + m["content"] for m in c["messages"])
+            with open(path, "w", encoding="utf-8") as f: f.write(content)
+            self.status.setText("●  Conversation exportée")
+        except OSError as exc: QMessageBox.critical(self, "Export impossible", str(exc))
+    def delete_chat(self):
+        c = self.current()
+        if not c: return
+        answer = QMessageBox.question(self, "Supprimer la discussion", "Supprimer « " + c["title"] + " » ? Cette action est définitive.", QMessageBox.Yes | QMessageBox.No, QMessageBox.No)
+        if answer != QMessageBox.Yes: return
+        self.chats = [item for item in self.chats if item["id"] != self.active_id]
+        self.active_id = self.chats[0]["id"] if self.chats else None
+        self.save_history(); self.refresh_history(); self.render_chat()
     def render_chat(self):
         c = self.current()
         if not c: self.chat.clear(); self.chat_title.setText("Nouvelle discussion"); return
