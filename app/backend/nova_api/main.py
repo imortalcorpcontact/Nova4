@@ -25,6 +25,9 @@ class Message(BaseModel):
 class ChatRequest(BaseModel):
     messages: list[Message] = Field(min_length=1, max_length=24)
     max_new_tokens: int = Field(default=384, ge=16, le=1024)
+    temperature: float = Field(default=0.7, ge=0.1, le=1.5)
+    top_p: float = Field(default=0.9, ge=0.1, le=1.0)
+    instructions: str = Field(default="", max_length=2000)
 
 class ChatResponse(BaseModel):
     reply: str
@@ -50,6 +53,9 @@ def chat(payload: ChatRequest):
         reply = engine.generate(
             [message.model_dump() for message in payload.messages],
             payload.max_new_tokens,
+            temperature=payload.temperature,
+            top_p=payload.top_p,
+            instructions=payload.instructions,
         )
         return ChatResponse(reply=reply)
     except ModelUnavailable as exc:
