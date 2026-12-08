@@ -21,6 +21,14 @@ Variables : NOVA_MODEL_ID, NOVA_ADAPTER_PATH, NOVA_DEVICE (auto/cpu/cuda), NOVA_
 
 Le modèle de base est téléchargé depuis Hugging Face au premier chargement. L'adaptateur par défaut pointe vers checkpoints/scientific_correction_v2/checkpoint-20, candidat expérimental à comparer avec les autres adaptateurs avant production.
 
+## Déploiement API avec Docker
+Depuis la racine du dépôt :
+```bash
+docker build -f app/backend/Dockerfile -t nova4-api .
+docker run --rm -p 8000:8000 -e NOVA_DEVICE=cpu nova4-api
+```
+Le conteneur télécharge le modèle de base au premier chargement. Pour utiliser un adaptateur LoRA, monter le dossier qui le contient dans le conteneur puis définir `NOVA_ADAPTER_PATH` vers ce chemin. Prévoir plusieurs Go de RAM et un volume persistant pour le cache Hugging Face (`HF_HOME`). Pour une API publique, définir `NOVA_CORS_ORIGINS` avec les domaines exacts du frontend et ajouter une authentification/protection contre les abus au niveau du proxy.
+
 ## Web
 Depuis website/frontend : npm install puis npm run dev.
 L'adresse API peut être configurée avec VITE_NOVA_API_URL ou dans les réglages de l'interface. Les conversations restent dans le stockage local du navigateur/appareil. Utiliser Exporter pour créer une sauvegarde JSON et Importer pour la restaurer.
