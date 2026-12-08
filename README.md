@@ -23,11 +23,11 @@ Le modèle de base est téléchargé depuis Hugging Face au premier chargement. 
 
 ## Web
 Depuis website/frontend : npm install puis npm run dev.
-L'adresse API peut être configurée avec VITE_NOVA_API_URL ou dans les réglages de l'interface.
+L'adresse API peut être configurée avec VITE_NOVA_API_URL ou dans les réglages de l'interface. Les conversations restent dans le stockage local du navigateur/appareil. Utiliser Exporter pour créer une sauvegarde JSON et Importer pour la restaurer.
 
 ## Windows
 Depuis app/desktop : pip install -r requirements.txt puis python main.py.
-Le client se connecte à l'API configurée, par défaut http://127.0.0.1:8000. GitHub Actions construit le EXE sur Windows.
+Le client se connecte à l'API configurée, par défaut http://127.0.0.1:8000. L'historique est conservé dans %APPDATA%\\Nova4\\conversations.json. Chaque conversation peut être exportée en Markdown ou JSON, importée depuis une sauvegarde JSON et supprimée après confirmation. GitHub Actions construit le EXE sur Windows.
 
 ## Android
 Le workflow GitHub Actions génère le projet natif Capacitor et construit un APK debug téléchargeable dans les artefacts du workflow.
