@@ -1,17 +1,5 @@
-import React, { Component, useEffect, useMemo, useRef, useState } from "react";
-import ReactMarkdown from "react-markdown";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Send, Settings2, Sparkles, Wifi, WifiOff, Plus, Search, MessageSquare, Trash2, Menu, X, Download, Upload } from "lucide-react";
-
-
-class MarkdownBoundary extends Component<{ children: React.ReactNode }, { failed: boolean }> {
-  state = { failed: false };
-  static getDerivedStateFromError() { return { failed: true }; }
-  componentDidCatch(error: Error) { console.error("Nova4: erreur de rendu Markdown", error); }
-  render() {
-    if (this.state.failed) return <p className="render-error">Cette réponse ne peut pas être affichée correctement. Le texte reste conservé dans la conversation.</p>;
-    return this.props.children;
-  }
-}
 
 type Message = { role: "user" | "assistant"; content: string };
 type Chat = { id: string; title: string; updatedAt: number; messages: Message[] };
@@ -131,7 +119,7 @@ export default function App() {
       {settings && <div className="settings"><label>Adresse du serveur Nova4</label><input value={apiUrl} onChange={e => setApiUrl(e.target.value)} placeholder="https://api.exemple.com"/><small>Adresse utilisée par le site et l'application Android.</small></div>}
       <div className="conversation">
         {messages.length === 0 ? <div className="welcome"><div className="welcome-icon"><Sparkles size={27}/></div><p className="eyebrow">IMORTAL CORP PRÉSENTE</p><h1>Bonjour, je suis <span>Nova.</span></h1><p className="welcome-copy">Ton assistant IA francophone. Comment puis-je t'aider aujourd'hui ?</p><div className="suggestions">{["Explique-moi un concept scientifique","Aide-moi à écrire un programme Python","Comment organiser un projet ?"].map(s => <button key={s} onClick={() => setDraft(s)}>{s}<span>↗</span></button>)}</div></div> :
-          <div className="messages">{messages.map((m,i) => <article className={"message " + m.role} key={i}><div className="avatar">{m.role === "assistant" ? <Sparkles size={16}/> : "Vous"}</div><div className="bubble"><div className="speaker">{m.role === "assistant" ? "Nova" : "Vous"}</div>{m.role === "assistant" ? <MarkdownBoundary><ReactMarkdown>{String(m.content ?? "")}</ReactMarkdown></MarkdownBoundary> : <p>{m.content}</p>}</div></article>)}{busy && <div className="typing"><span/><span/><span/> Nova réfléchit…</div>}<div ref={bottom}/></div>}
+          <div className="messages">{messages.map((m,i) => <article className={"message " + m.role} key={i}><div className="avatar">{m.role === "assistant" ? <Sparkles size={16}/> : "Vous"}</div><div className="bubble"><div className="speaker">{m.role === "assistant" ? "Nova" : "Vous"}</div>{m.role === "assistant" ? <div className="assistant-text">{String(m.content ?? "")}</div> : <p>{m.content}</p>}</div></article>)}{busy && <div className="typing"><span/><span/><span/> Nova réfléchit…</div>}<div ref={bottom}/></div>}
       </div>
       <footer className="composer-wrap"><div className="composer"><textarea value={draft} onChange={e => setDraft(e.target.value)} onKeyDown={e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); } }} placeholder="Écris ton message à Nova…" rows={1}/><button className="send" onClick={send} disabled={!draft.trim() || busy} aria-label="Envoyer"><Send size={18}/></button></div><p className="disclaimer">Nova peut faire des erreurs. Vérifie les informations importantes.</p></footer>
     </section>
