@@ -2,7 +2,7 @@
 import json, os, sys, uuid
 from datetime import datetime
 import requests
-from PySide6.QtCore import Qt, QThread, Signal
+from PySide6.QtCore import Qt, QThread, Signal, QSettings
 from PySide6.QtGui import QFont
 from PySide6.QtWidgets import (QApplication, QHBoxLayout, QLabel, QLineEdit, QMainWindow,
     QPushButton, QPlainTextEdit, QVBoxLayout, QWidget, QListWidget, QListWidgetItem,
@@ -30,6 +30,8 @@ class NovaWindow(QMainWindow):
         super().__init__()
         self.setWindowTitle("Nova4 | Imortal Corp")
         self.resize(1180, 780); self.setMinimumSize(780, 560)
+        self.settings_store = QSettings("ImortalCorp", "Nova4")
+        saved_api = self.settings_store.value("api_url", DEFAULT_API)
         self.chats = self.load_history(); self.active_id = self.chats[0]["id"] if self.chats else None
         self.worker = None
         root = QWidget(); outer = QHBoxLayout(root); outer.setContentsMargins(0,0,0,0); outer.setSpacing(0)
@@ -52,7 +54,7 @@ class NovaWindow(QMainWindow):
         top = QWidget(); top.setObjectName("topbar"); top_layout = QHBoxLayout(top); top_layout.setContentsMargins(24,12,24,12)
         self.chat_title = QLabel("Nouvelle discussion"); self.chat_title.setObjectName("chatTitle"); top_layout.addWidget(self.chat_title)
         top_layout.addStretch()
-        self.api = QLineEdit(DEFAULT_API); self.api.setMaximumWidth(280); self.api.setPlaceholderText("Adresse du serveur API"); top_layout.addWidget(self.api)
+        self.api = QLineEdit(str(saved_api)); self.api.setMaximumWidth(280); self.api.setPlaceholderText("Adresse du serveur API"); self.api.setToolTip("Modifie l’adresse puis appuie sur Entrée pour l’enregistrer."); self.api.editingFinished.connect(self.save_api_url); top_layout.addWidget(self.api)
         self.status = QLabel("●  API non vérifiée"); self.status.setObjectName("status"); top_layout.addWidget(self.status)
         layout.addWidget(top)
         self.chat = QPlainTextEdit(); self.chat.setReadOnly(True); self.chat.setObjectName("chatView")
@@ -160,6 +162,15 @@ class NovaWindow(QMainWindow):
         for m in c["messages"]:
             who = "Vous" if m["role"] == "user" else "Nova"
             self.chat.appendPlainText(f"{who}\n{m['content']}\n")
+    def save_api_url(self):
+        url = self.api.text().strip().rstrip("/")
+        if not url:
+            self.status.setText("●  Adresse API manquante")
+            return
+        self.api.setText(url)
+        self.settings_store.setValue("api_url", url)
+        self.check_api()
+
     def check_api(self):
         try:
             r=requests.get(self.api.text().rstrip("/")+"/health",timeout=4); r.raise_for_status()

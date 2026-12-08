@@ -31,14 +31,14 @@ Le conteneur télécharge le modèle de base au premier chargement. Pour utilise
 
 ## Web
 Depuis website/frontend : npm install puis npm run dev.
-L'adresse API peut être configurée avec VITE_NOVA_API_URL ou dans les réglages de l'interface. Les conversations restent dans le stockage local du navigateur/appareil. Utiliser Exporter pour créer une sauvegarde JSON et Importer pour la restaurer.
+L'adresse API peut être configurée avec VITE_NOVA_API_URL ou dans les réglages de l'interface (icône engrenage en haut à droite). La valeur est enregistrée automatiquement sur l'appareil. L'application Android Capacitor utilise les mêmes réglages que l'interface web : ouvre Réglages API, colle l'adresse HTTPS du tunnel ou du serveur, puis attends l'indicateur « API connectée ». Les conversations restent dans le stockage local du navigateur/appareil. Utiliser Exporter pour créer une sauvegarde JSON et Importer pour la restaurer.
 
 ## Windows
 Depuis app/desktop : pip install -r requirements.txt puis python main.py.
-Le client se connecte à l'API configurée, par défaut http://127.0.0.1:8000. L'historique est conservé dans %APPDATA%\\Nova4\\conversations.json. Chaque conversation peut être exportée en Markdown ou JSON, importée depuis une sauvegarde JSON et supprimée après confirmation. GitHub Actions construit le EXE sur Windows.
+Le client se connecte à l'API configurée, par défaut http://127.0.0.1:8000. Colle l'adresse HTTPS dans le champ en haut de la fenêtre puis appuie sur Entrée : elle est mémorisée pour les prochains lancements. L'historique est conservé dans %APPDATA%\\Nova4\\conversations.json. Chaque conversation peut être exportée en Markdown ou JSON, importée depuis une sauvegarde JSON et supprimée après confirmation. GitHub Actions construit le EXE sur Windows.
 
 ## Android
 Le workflow GitHub Actions génère le projet natif Capacitor et construit un APK debug téléchargeable dans les artefacts du workflow.
 
 ## Important
-GitHub Pages peut héberger le frontend, mais ne fait pas tourner le modèle IA. Un serveur backend accessible en HTTPS est indispensable pour les clients web et mobile. Pour une mise en production, restreindre CORS aux domaines autorisés, ajouter authentification et limitation de débit, et ne jamais placer de secret dans le frontend.
+GitHub Pages peut héberger le frontend, mais ne fait pas tourner le modèle IA. Un serveur backend accessible en HTTPS est indispensable pour les clients web et mobile. Pour une mise en production, restreindre CORS aux domaines autorisés, ajouter authentification et limitation de débit, et ne jamais placer de secret dans le frontend. Un Quick Tunnel Cloudflare est temporaire : son URL change à chaque redémarrage et toute personne qui la connaît peut appeler cette API tant qu'aucune authentification n'est activée. Ne pas publier cette URL.
