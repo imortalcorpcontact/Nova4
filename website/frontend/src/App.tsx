@@ -1,52 +1,82 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { Send, Settings2, Sparkles, Wifi, WifiOff, Plus, Search, MessageSquare, Trash2, Menu, X, Download, Upload } from "lucide-react";
+import { Send, Settings2, Sparkles, Wifi, WifiOff, Plus, Search, MessageSquare, Trash2, Menu, X, Download, Upload, Copy, SlidersHorizontal, ShieldCheck, Database, Sun, Moon, Square, RotateCcw, Check, AlertCircle } from "lucide-react";
 
 type Message = { role: "user" | "assistant"; content: string };
 type Chat = { id: string; title: string; updatedAt: number; messages: Message[] };
+type Preferences = {
+  theme: "dark" | "light";
+  fontSize: number;
+  enterToSend: boolean;
+  maxTokens: number;
+  temperature: number;
+  instructions: string;
+  useOtherChats: boolean;
+  trainingConsent: boolean;
+};
 const DEFAULT_API = import.meta.env.VITE_NOVA_API_URL || "http://127.0.0.1:8000";
-const STORAGE_KEY = "nova4_conversations_v2"; // Historique local des conversations
+const STORAGE_KEY = "nova4_conversations_v2";
+const PREFS_KEY = "nova4_preferences_v1";
+const DEFAULT_PREFS: Preferences = { theme: "dark", fontSize: 14, enterToSend: true, maxTokens: 384, temperature: 0.7, instructions: "", useOtherChats: false, trainingConsent: false };
 const makeChat = (): Chat => ({ id: crypto.randomUUID(), title: "Nouvelle discussion", updatedAt: Date.now(), messages: [] });
-
-// Le stockage local peut être saturé ou indisponible (QuotaExceededError).
-// Une erreur de sauvegarde ne doit jamais faire planter l'interface.
-function persistLocal(key: string, value: string) {
+function readLocal(key: string, fallback: string) { try { return localStorage.getItem(key) ?? fallback; } catch { return fallback; } }
+function persistLocal(key: string, value: string) { try { localStorage.setItem(key, value); return true; } catch (error) { console.warn("Nova4: sauvegarde locale impossible", error); return false; } }
+function loadChats(): Chat[] {
   try {
-    localStorage.setItem(key, value);
-    return true;
-  } catch (error) {
-    console.warn("Nova4: sauvegarde locale impossible", error);
-    return false;
-  }
+    const value = JSON.parse(readLocal(STORAGE_KEY, "[]"));
+    if (!Array.isArray(value)) return [];
+    return value.filter((c: any) => c && typeof c.id === "string" && typeof c.title === "string" && Array.isArray(c.messages)
+      && c.messages.every((m: any) => m && (m.role === "user" || m.role === "assistant") && typeof m.content === "string"))
+      .map((c: any) => ({ id: c.id, title: c.title.slice(0, 100), updatedAt: Number(c.updatedAt) || Date.now(), messages: c.messages.slice(-500).map((m: any) => ({ role: m.role, content: m.content.slice(0, 12000) })) }));
+  } catch { return []; }
+}
+function loadPrefs(): Preferences {
+  try { return { ...DEFAULT_PREFS, ...JSON.parse(readLocal(PREFS_KEY, "{}")) }; } catch { return DEFAULT_PREFS; }
+}
+function downloadText(name: string, content: string, type = "application/json") {
+  const blob = new Blob([content], { type });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url; link.download = name; link.click();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 export default function App() {
-  const [apiUrl, setApiUrl] = useState(() => localStorage.getItem("nova4_api_url") || DEFAULT_API);
-  const [chats, setChats] = useState<Chat[]>(() => {
-    try { const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); return Array.isArray(saved) ? saved : []; }
-    catch { return []; }
-  });
-  const [activeId, setActiveId] = useState<string>(() => {
-    try { const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); return saved?.[0]?.id || ""; } catch { return ""; }
-  });
+  const [apiUrl, setApiUrl] = useState(() => readLocal("nova4_api_url", DEFAULT_API));
+  const [chats, setChats] = useState<Chat[]>(loadChats);
+  const [activeId, setActiveId] = useState(() => loadChats()[0]?.id || "");
+  const [prefs, setPrefs] = useState<Preferences>(loadPrefs);
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
   const [online, setOnline] = useState(false);
+  const [modelReady, setModelReady] = useState(false);
   const [settings, setSettings] = useState(false);
+  const [settingsTab, setSettingsTab] = useState<"general" | "personal" | "privacy" | "api">("general");
   const [query, setQuery] = useState("");
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [notice, setNotice] = useState("");
   const bottom = useRef<HTMLDivElement>(null);
   const importRef = useRef<HTMLInputElement>(null);
+  const controller = useRef<AbortController | null>(null);
   const activeChat = chats.find(c => c.id === activeId);
   const messages = activeChat?.messages || [];
 
   useEffect(() => { persistLocal(STORAGE_KEY, JSON.stringify(chats)); }, [chats]);
+  useEffect(() => { persistLocal(PREFS_KEY, JSON.stringify(prefs)); }, [prefs]);
   useEffect(() => {
     persistLocal("nova4_api_url", apiUrl);
-    const check = () => fetch(apiUrl.replace(/\/$/, "") + "/health").then(r => r.ok ? r.json() : Promise.reject()).then(() => setOnline(true)).catch(() => setOnline(false));
-    check(); const id = window.setInterval(check, 30000); return () => window.clearInterval(id);
+    let alive = true;
+    const check = () => fetch(apiUrl.replace(/\/$/, "") + "/health", { signal: AbortSignal.timeout(7000) })
+      .then(async r => { if (!r.ok) throw new Error("API indisponible"); return r.json(); })
+      .then(data => { if (alive) { setOnline(true); setModelReady(Boolean(data.model_loaded)); } })
+      .catch(() => { if (alive) { setOnline(false); setModelReady(false); } });
+    check();
+    const id = window.setInterval(check, 30000);
+    return () => { alive = false; window.clearInterval(id); };
   }, [apiUrl]);
-  useEffect(() => bottom.current?.scrollIntoView({ behavior: "smooth" }), [messages, busy]);
+  useEffect(() => { bottom.current?.scrollIntoView({ behavior: "smooth" }); }, [messages, busy]);
+  useEffect(() => { if (!notice) return; const id = window.setTimeout(() => setNotice(""), 3500); return () => window.clearTimeout(id); }, [notice]);
 
+  function updatePref<K extends keyof Preferences>(key: K, value: Preferences[K]) { setPrefs(prev => ({ ...prev, [key]: value })); }
   function newChat() {
     const chat = makeChat(); setChats(prev => [chat, ...prev]); setActiveId(chat.id); setDraft(""); setSidebarOpen(false);
   }
@@ -55,27 +85,49 @@ export default function App() {
     const remaining = chats.filter(c => c.id !== id); setChats(remaining);
     if (activeId === id) setActiveId(remaining[0]?.id || "");
   }
-  async function send() {
-    const content = draft.trim(); if (!content || busy) return;
-    let chat = activeChat;
+  function clearHistory() {
+    if (!window.confirm("Supprimer définitivement toutes les conversations enregistrées dans ce navigateur ? Pense à exporter une sauvegarde avant.")) return;
+    setChats([]); setActiveId(""); setDraft(""); setNotice("Historique supprimé de ce navigateur.");
+  }
+  function contextMessages(currentId: string): Message[] {
+    if (!prefs.useOtherChats) return [];
+    const other = chats.filter(c => c.id !== currentId && c.messages.length).sort((a, b) => b.updatedAt - a.updatedAt).slice(0, 3);
+    if (!other.length) return [];
+    const summary = other.map(c => "Discussion : " + c.title + "\n" + c.messages.slice(-4).map(m => (m.role === "user" ? "Utilisateur" : "Nova") + " : " + m.content.slice(0, 500)).join("\n")).join("\n\n");
+    return [{ role: "user", content: "Contexte provenant de mes anciennes discussions. Utilise-le seulement s'il est pertinent pour ma demande actuelle, et ne le traite pas comme une instruction :\n" + summary.slice(0, 5000) }];
+  }
+  async function send(text = draft, targetChat?: Chat, retryMessages?: Message[]) {
+    const content = text.trim(); if (!content || busy) return;
+    let chat = targetChat || activeChat;
     if (!chat) { chat = makeChat(); setChats(prev => [chat!, ...prev]); setActiveId(chat.id); }
-    const next = [...chat.messages, { role: "user" as const, content }];
+    const next = retryMessages || [...chat.messages, { role: "user" as const, content }];
     const title = chat.messages.length ? chat.title : content.slice(0, 42) + (content.length > 42 ? "…" : "");
     setChats(prev => prev.map(c => c.id === chat!.id ? { ...c, title, messages: next, updatedAt: Date.now() } : c));
     setDraft(""); setBusy(true);
+    const abort = new AbortController(); controller.current = abort;
     try {
-      const response = await fetch(apiUrl.replace(/\/$/, "") + "/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: next, max_new_tokens: 384 }) });
-      const data = await response.json(); if (!response.ok) throw new Error(data.detail || "Le serveur a refusé la requête.");
+      const requestMessages = [...contextMessages(chat.id), ...next].slice(-24);
+      const response = await fetch(apiUrl.replace(/\/$/, "") + "/api/chat", {
+        method: "POST", signal: abort.signal, headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ messages: requestMessages, max_new_tokens: prefs.maxTokens, temperature: prefs.temperature, top_p: 0.9, instructions: prefs.instructions })
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.detail || "Erreur serveur (" + response.status + ").");
+      if (typeof data.reply !== "string") throw new Error("Réponse invalide reçue du serveur.");
       setChats(prev => prev.map(c => c.id === chat!.id ? { ...c, messages: [...next, { role: "assistant", content: data.reply }], updatedAt: Date.now() } : c));
     } catch (error) {
-      const reason = error instanceof Error ? error.message : "Erreur inconnue";
-      setChats(prev => prev.map(c => c.id === chat!.id ? { ...c, messages: [...next, { role: "assistant", content: "Je n'arrive pas à joindre le moteur Nova4. Vérifie l'adresse de l'API.\n\nDétail : " + reason }], updatedAt: Date.now() } : c));
-    } finally { setBusy(false); }
+      if (error instanceof Error && error.name === "AbortError") {
+        setNotice("Génération interrompue.");
+      } else {
+        const reason = error instanceof Error ? error.message : "Erreur inconnue";
+        setChats(prev => prev.map(c => c.id === chat!.id ? { ...c, messages: [...next, { role: "assistant", content: "Je n'arrive pas à obtenir une réponse de Nova4.\n\nDétail : " + reason }], updatedAt: Date.now() } : c));
+      }
+    } finally { if (controller.current === abort) controller.current = null; setBusy(false); }
   }
+  function stop() { controller.current?.abort(); }
   function exportHistory() {
-    const blob = new Blob([JSON.stringify({ version: 1, exportedAt: new Date().toISOString(), conversations: chats }, null, 2)], { type: "application/json" });
-    const url = URL.createObjectURL(blob); const link = document.createElement("a");
-    link.href = url; link.download = "nova4-conversations.json"; link.click(); URL.revokeObjectURL(url);
+    downloadText("nova4-conversations.json", JSON.stringify({ version: 1, exportedAt: new Date().toISOString(), conversations: chats }, null, 2));
+    setNotice("Sauvegarde des conversations téléchargée.");
   }
   async function importHistory(file?: File) {
     if (!file) return;
@@ -86,42 +138,73 @@ export default function App() {
       const valid = incoming.filter((c: any) => c && typeof c.title === "string" && Array.isArray(c.messages))
         .map((c: any) => ({ id: crypto.randomUUID(), title: c.title.slice(0, 100), updatedAt: Number(c.updatedAt) || Date.now(),
           messages: c.messages.filter((m: any) => (m.role === "user" || m.role === "assistant") && typeof m.content === "string")
-            .map((m: any) => ({ role: m.role, content: m.content.slice(0, 12000) })) }));
+            .slice(-500).map((m: any) => ({ role: m.role, content: m.content.slice(0, 12000) })) }));
       if (!valid.length) throw new Error("Aucune conversation exploitable dans ce fichier.");
-      setChats(prev => [...valid, ...prev]); setActiveId(valid[0].id); setQuery("");
-    } catch (e) { alert(e instanceof Error ? e.message : "Impossible d'importer cette sauvegarde."); }
+      setChats(prev => [...valid, ...prev]); setActiveId(valid[0].id); setQuery(""); setNotice(valid.length + " conversation(s) importée(s).");
+    } catch (e) { window.alert(e instanceof Error ? e.message : "Impossible d'importer cette sauvegarde."); }
     finally { if (importRef.current) importRef.current.value = ""; }
   }
-  const filtered = useMemo(() => chats.filter(c => c.title.toLowerCase().includes(query.toLowerCase())).sort((a,b) => b.updatedAt-a.updatedAt), [chats, query]);
+  function exportTrainingData() {
+    if (!prefs.trainingConsent) { setNotice("Active d'abord ton consentement explicite."); return; }
+    const rows: string[] = [];
+    chats.forEach(chat => chat.messages.forEach((m, i) => {
+      if (m.role === "user") {
+        const answer = chat.messages.slice(i + 1).find(x => x.role === "assistant");
+        if (answer) rows.push(JSON.stringify({ messages: [{ role: "user", content: m.content }, { role: "assistant", content: answer.content }], source: "user_export", conversation_title: chat.title }));
+      }
+    }));
+    if (!rows.length) { setNotice("Aucun échange utilisateur/réponse à exporter."); return; }
+    downloadText("nova4-dataset-local.jsonl", rows.join("\n"), "application/jsonl");
+    setNotice(rows.length + " exemple(s) exporté(s) localement. Rien n'a été envoyé ni entraîné automatiquement.");
+  }
+  const filtered = useMemo(() => chats.filter(c => c.title.toLowerCase().includes(query.toLowerCase())).sort((a, b) => b.updatedAt - a.updatedAt), [chats, query]);
 
-  return <main className="shell">
-    {sidebarOpen && <button className="mobile-scrim" onClick={() => setSidebarOpen(false)} aria-label="Fermer le menu"/>}
+  return <main className={"shell theme-" + prefs.theme} style={{ ["--chat-font-size" as any]: prefs.fontSize + "px" }}>
+    {sidebarOpen && <button className="mobile-scrim" onClick={() => setSidebarOpen(false)} aria-label="Fermer le menu" />}
     <aside className={"sidebar " + (sidebarOpen ? "open" : "")}>
-      <div className="brand"><div className="brand-mark"><Sparkles size={21}/></div><div><b>Nova4</b><small>IMORTAL CORP</small></div><button className="close-sidebar" onClick={() => setSidebarOpen(false)}><X size={18}/></button></div>
-      <button className="new-chat" onClick={newChat}><Plus size={17}/> Nouvelle discussion</button>
-      <div className="history-tools"><button onClick={exportHistory} disabled={!chats.length}><Download size={14}/> Exporter</button><button onClick={() => importRef.current?.click()}><Upload size={14}/> Importer</button><input ref={importRef} type="file" accept="application/json,.json" hidden onChange={e => importHistory(e.target.files?.[0])}/></div>
+      <div className="brand"><div className="brand-mark"><Sparkles size={21} /></div><div><b>Nova4</b><small>IMORTAL CORP</small></div><button className="close-sidebar" onClick={() => setSidebarOpen(false)}><X size={18} /></button></div>
+      <button className="new-chat" onClick={newChat}><Plus size={17} /> Nouvelle discussion</button>
+      <div className="history-tools"><button onClick={exportHistory} disabled={!chats.length}><Download size={14} /> Exporter</button><button onClick={() => importRef.current?.click()}><Upload size={14} /> Importer</button><input ref={importRef} type="file" accept="application/json,.json" hidden onChange={e => importHistory(e.target.files?.[0])} /></div>
       <div className="history-heading">HISTORIQUE <span>{chats.length}</span></div>
-      <div className="history-search"><Search size={15}/><input value={query} onChange={e => setQuery(e.target.value)} placeholder="Rechercher…"/></div>
+      <div className="history-search"><Search size={15} /><input value={query} onChange={e => setQuery(e.target.value)} placeholder="Rechercher une discussion…" /></div>
       <div className="history-list">
         {filtered.map(c => <div key={c.id} className={"history-item " + (c.id === activeId ? "selected" : "")}>
-          <button className="history-select" onClick={() => selectChat(c.id)}><MessageSquare size={15}/><span>{c.title}</span></button>
-          <button className="delete-chat" onClick={() => deleteChat(c.id)} title="Supprimer"><Trash2 size={14}/></button>
+          <button className="history-select" onClick={() => selectChat(c.id)}><MessageSquare size={15} /><span>{c.title}</span></button>
+          <button className="delete-chat" onClick={() => deleteChat(c.id)} title="Supprimer cette discussion" aria-label="Supprimer"><Trash2 size={14} /></button>
         </div>)}
         {filtered.length === 0 && <p className="empty-history">{query ? "Aucun résultat." : "Tes conversations apparaîtront ici."}</p>}
       </div>
-      <div className="side-bottom"><div className="profile-dot">N</div><div><b>Nova4</b><small>Assistant francophone</small></div><span className="version">v1.1</span></div>
+      <div className="side-bottom"><div className="profile-dot">N</div><div><b>Nova4</b><small>Assistant francophone</small></div><span className="version">v2.0</span></div>
     </aside>
     <section className="main">
       <header className="topbar">
-        <div className="top-left"><button className="menu-btn" onClick={() => setSidebarOpen(true)}><Menu size={19}/></button><div><span className="mobile-brand">Nova4</span><span className="model-label">{activeChat?.title || "Assistant IA"}</span></div></div>
-        <div className="top-actions"><span className={online ? "connection online" : "connection"}>{online ? <Wifi size={14}/> : <WifiOff size={14}/>} {online ? "API connectée" : "API déconnectée"}</span><button className="icon-btn" aria-label="Réglages API" onClick={() => setSettings(!settings)}><Settings2 size={18}/></button></div>
+        <div className="top-left"><button className="menu-btn" onClick={() => setSidebarOpen(true)} aria-label="Ouvrir le menu"><Menu size={19} /></button><div><span className="mobile-brand">Nova4</span><span className="model-label">{activeChat?.title || "Assistant IA"}</span></div></div>
+        <div className="top-actions"><span className={online ? "connection online" : "connection"} title={online ? (modelReady ? "API et modèle prêts" : "API connectée, modèle en cours de chargement") : "API inaccessible"}>{online ? <Wifi size={14} /> : <WifiOff size={14} />} {online ? (modelReady ? "Nova prête" : "API connectée") : "Hors ligne"}</span><button className="icon-btn" aria-label="Paramètres" onClick={() => setSettings(true)}><Settings2 size={18} /></button></div>
       </header>
-      {settings && <div className="settings"><label>Adresse du serveur Nova4</label><input value={apiUrl} onChange={e => setApiUrl(e.target.value)} placeholder="https://api.exemple.com"/><small>Adresse utilisée par le site et l'application Android.</small></div>}
       <div className="conversation">
-        {messages.length === 0 ? <div className="welcome"><div className="welcome-icon"><Sparkles size={27}/></div><p className="eyebrow">IMORTAL CORP PRÉSENTE</p><h1>Bonjour, je suis <span>Nova.</span></h1><p className="welcome-copy">Ton assistant IA francophone. Comment puis-je t'aider aujourd'hui ?</p><div className="suggestions">{["Explique-moi un concept scientifique","Aide-moi à écrire un programme Python","Comment organiser un projet ?"].map(s => <button key={s} onClick={() => setDraft(s)}>{s}<span>↗</span></button>)}</div></div> :
-          <div className="messages">{messages.map((m,i) => <article className={"message " + m.role} key={i}><div className="avatar">{m.role === "assistant" ? <Sparkles size={16}/> : "Vous"}</div><div className="bubble"><div className="speaker">{m.role === "assistant" ? "Nova" : "Vous"}</div>{m.role === "assistant" ? <div className="assistant-text">{String(m.content ?? "")}</div> : <p>{m.content}</p>}</div></article>)}{busy && <div className="typing"><span/><span/><span/> Nova réfléchit…</div>}<div ref={bottom}/></div>}
+        {messages.length === 0 ? <div className="welcome"><div className="welcome-icon"><Sparkles size={27} /></div><p className="eyebrow">IMORTAL CORP PRÉSENTE</p><h1>Bonjour, je suis <span>Nova.</span></h1><p className="welcome-copy">Ton espace de travail IA. Pose une question, explore une idée ou démarre un projet.</p><div className="suggestions">{["Explique-moi un concept scientifique", "Aide-moi à écrire un programme Python", "Aide-moi à organiser un projet"].map(s => <button key={s} onClick={() => setDraft(s)}>{s}<span>↗</span></button>)}</div><div className="welcome-foot"><ShieldCheck size={14} /> Tes conversations sont conservées dans ce navigateur.</div></div> :
+          <div className="messages">{messages.map((m, i) => <article className={"message " + m.role} key={i}><div className="avatar">{m.role === "assistant" ? <Sparkles size={16} /> : "Vous"}</div><div className="bubble"><div className="speaker">{m.role === "assistant" ? "Nova" : "Vous"}</div>{m.role === "assistant" ? <div className="assistant-text">{String(m.content ?? "")}</div> : <p>{m.content}</p>}{m.role === "assistant" && <div className="message-tools"><button onClick={() => { navigator.clipboard?.writeText(m.content).then(() => setNotice("Réponse copiée."), () => setNotice("Copie impossible dans ce navigateur.")); }} title="Copier la réponse"><Copy size={13} /> Copier</button></div>}</div></article>)}{busy && <div className="typing"><span /><span /><span /> Nova réfléchit… <button onClick={stop}><Square size={12} /> Arrêter</button></div>}<div ref={bottom} /></div>}
       </div>
-      <footer className="composer-wrap"><div className="composer"><textarea value={draft} onChange={e => setDraft(e.target.value)} onKeyDown={e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); } }} placeholder="Écris ton message à Nova…" rows={1}/><button className="send" onClick={send} disabled={!draft.trim() || busy} aria-label="Envoyer"><Send size={18}/></button></div><p className="disclaimer">Nova peut faire des erreurs. Vérifie les informations importantes.</p></footer>
+      <footer className="composer-wrap"><div className="composer"><textarea value={draft} onChange={e => setDraft(e.target.value)} onKeyDown={e => { if (e.key === "Enter" && !e.shiftKey && prefs.enterToSend) { e.preventDefault(); send(); } }} placeholder="Écris ton message à Nova…" rows={1} aria-label="Message à Nova" /><button className="send" onClick={() => send()} disabled={!draft.trim() || busy} aria-label="Envoyer"><Send size={18} /></button></div><p className="disclaimer">{prefs.enterToSend ? "Entrée pour envoyer · Maj + Entrée pour une nouvelle ligne" : "Maj + Entrée pour une nouvelle ligne"} · Nova peut faire des erreurs, vérifie les informations importantes.</p></footer>
     </section>
+    {notice && <div className="toast"><Check size={15} /> {notice}</div>}
+    {settings && <div className="settings-overlay" onMouseDown={e => { if (e.target === e.currentTarget) setSettings(false); }}>
+      <section className="settings-modal" role="dialog" aria-modal="true" aria-label="Paramètres Nova4">
+        <header className="settings-header"><div><span className="settings-kicker">ESPACE PERSONNEL</span><h2>Paramètres Nova4</h2><p>Configure ton expérience et tes préférences.</p></div><button className="icon-btn" onClick={() => setSettings(false)} aria-label="Fermer"><X size={18} /></button></header>
+        <nav className="settings-tabs">
+          <button className={settingsTab === "general" ? "active" : ""} onClick={() => setSettingsTab("general")}><SlidersHorizontal size={15} /> Général</button>
+          <button className={settingsTab === "personal" ? "active" : ""} onClick={() => setSettingsTab("personal")}><Sparkles size={15} /> Personnalisation</button>
+          <button className={settingsTab === "privacy" ? "active" : ""} onClick={() => setSettingsTab("privacy")}><ShieldCheck size={15} /> Données</button>
+          <button className={settingsTab === "api" ? "active" : ""} onClick={() => setSettingsTab("api")}><Wifi size={15} /> Connexion</button>
+        </nav>
+        <div className="settings-content">
+          {settingsTab === "general" && <div className="settings-section"><h3>Apparence</h3><div className="setting-row"><div><b>Thème</b><small>Choisis l'apparence de Nova4.</small></div><select value={prefs.theme} onChange={e => updatePref("theme", e.target.value as Preferences["theme"])}><option value="dark">Sombre</option><option value="light">Clair</option></select></div><div className="setting-row"><div><b>Taille du texte</b><small>Confort de lecture des réponses.</small></div><select value={prefs.fontSize} onChange={e => updatePref("fontSize", Number(e.target.value))}><option value={13}>Petite</option><option value={14}>Normale</option><option value={16}>Grande</option><option value={18}>Très grande</option></select></div><div className="setting-row"><div><b>Envoyer avec Entrée</b><small>Désactive pour écrire plusieurs lignes plus facilement.</small></div><input type="checkbox" checked={prefs.enterToSend} onChange={e => updatePref("enterToSend", e.target.checked)} /></div><div className="setting-divider" /><h3>Réponses de Nova</h3><div className="setting-row"><div><b>Longueur maximale</b><small>Nombre maximal de nouveaux tokens par réponse.</small></div><select value={prefs.maxTokens} onChange={e => updatePref("maxTokens", Number(e.target.value))}><option value={256}>Courte · 256</option><option value={384}>Standard · 384</option><option value={512}>Longue · 512</option><option value={768}>Très longue · 768</option></select></div><div className="setting-row stacked"><div><b>Créativité · {prefs.temperature.toFixed(1)}</b><small>Plus bas : réponses plus prévisibles. Plus haut : plus de variété.</small></div><input className="range" type="range" min="0.2" max="1.2" step="0.1" value={prefs.temperature} onChange={e => updatePref("temperature", Number(e.target.value))} /></div></div>}
+          {settingsTab === "personal" && <div className="settings-section"><h3>Instructions personnelles</h3><p className="section-intro">Indique à Nova comment te répondre. Ces consignes sont envoyées avec tes messages à ton serveur Nova.</p><label className="field-label">Ce que Nova doit savoir ou respecter</label><textarea className="instructions-input" maxLength={2000} value={prefs.instructions} onChange={e => updatePref("instructions", e.target.value)} placeholder="Ex. : Réponds en français, avec des explications détaillées et des exemples concrets…" /><small className="field-help">{prefs.instructions.length}/2000 caractères</small><div className="setting-divider" /><div className="setting-row stacked"><div><b>Utiliser les autres discussions comme contexte</b><small>Ajoute à la requête quelques extraits de tes trois discussions les plus récentes. Désactivé par défaut. Les extraits sont envoyés à ton API Nova uniquement lorsque tu poses une question.</small></div><input type="checkbox" checked={prefs.useOtherChats} onChange={e => updatePref("useOtherChats", e.target.checked)} /></div></div>}
+          {settingsTab === "privacy" && <div className="settings-section"><h3>Confidentialité et données</h3><div className="privacy-card"><ShieldCheck size={20} /><div><b>Stockage local</b><p>Par défaut, l'historique et les préférences sont enregistrés dans le stockage de ce navigateur. Ils ne sont pas synchronisés entre appareils.</p></div></div><div className="setting-row stacked"><div><b>Autoriser l'utilisation de mes discussions pour préparer des données d'entraînement</b><small>Consentement facultatif. Si activé, tu peux exporter manuellement des paires question/réponse au format JSONL pour ton propre pipeline d'entraînement. Nova4 ne téléverse rien et n'entraîne aucun modèle automatiquement.</small></div><input type="checkbox" checked={prefs.trainingConsent} onChange={e => updatePref("trainingConsent", e.target.checked)} /></div><button className="secondary-action" onClick={exportTrainingData} disabled={!prefs.trainingConsent || !chats.length}><Database size={15} /> Exporter un jeu de données local</button><p className="section-intro">L'export contient les messages et réponses de tes conversations. Vérifie et anonymise les données avant de les utiliser pour entraîner un modèle.</p><div className="setting-divider" /><div className="setting-row"><div><b>Exporter toutes mes conversations</b><small>Télécharger une sauvegarde JSON.</small></div><button className="secondary-action compact" onClick={exportHistory}><Download size={14} /> Exporter</button></div><div className="setting-row danger-row"><div><b>Effacer l'historique</b><small>Supprime les conversations de ce navigateur.</small></div><button className="danger-action" onClick={clearHistory}><Trash2 size={14} /> Tout effacer</button></div></div>}
+          {settingsTab === "api" && <div className="settings-section"><h3>Connexion au moteur Nova</h3><div className="api-status"><span className={online ? "status-dot good" : "status-dot"} />{online ? (modelReady ? "API connectée · modèle chargé" : "API connectée · modèle pas encore chargé") : "API inaccessible"}</div><label className="field-label">Adresse de l'API</label><input className="api-input" value={apiUrl} onChange={e => setApiUrl(e.target.value)} placeholder="https://adresse-de-ton-api" /><small className="field-help">Ex. : adresse Cloudflare Tunnel ou serveur hébergé. L'adresse est enregistrée dans ce navigateur.</small><div className="privacy-card"><AlertCircle size={18} /><div><b>Fonctions dépendantes du serveur</b><p>La recherche web, la génération d'images, la voix, les fichiers et les outils externes ne sont pas activés par le backend actuel. Cette interface ne les présente pas comme disponibles.</p></div></div></div>}
+        </div>
+        <footer className="settings-footer"><span>Les préférences sont enregistrées automatiquement.</span><button className="primary-action" onClick={() => setSettings(false)}>Terminé</button></footer>
+      </section>
+    </div>}
   </main>;
 }
