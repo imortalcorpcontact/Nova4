@@ -4,7 +4,7 @@ import { Bot, Send, Settings2, Sparkles, Wifi, WifiOff, Plus, Search, MessageSqu
 type Message = { role: "user" | "assistant"; content: string };
 type Chat = { id: string; title: string; updatedAt: number; messages: Message[] };
 const DEFAULT_API = import.meta.env.VITE_NOVA_API_URL || "http://127.0.0.1:8000";
-const STORAGE_KEY = "nova4_conversations_v2";
+const STORAGE_KEY = "nova4_conversations_v2"; // Historique local des conversations
 const makeChat = (): Chat => ({ id: crypto.randomUUID(), title: "Nouvelle discussion", updatedAt: Date.now(), messages: [] });
 
 export default function App() {
