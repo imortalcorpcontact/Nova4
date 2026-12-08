@@ -40,6 +40,7 @@ class NovaWindow(QMainWindow):
         self.new_btn = QPushButton("＋   Nouvelle discussion"); self.new_btn.setObjectName("primary"); self.new_btn.clicked.connect(self.new_chat); side.addWidget(self.new_btn)
         history_actions = QHBoxLayout()
         export_btn = QPushButton("↓  Exporter"); export_btn.clicked.connect(self.export_chat); history_actions.addWidget(export_btn)
+        import_btn = QPushButton("↑  Importer"); import_btn.clicked.connect(self.import_chats); history_actions.addWidget(import_btn)
         delete_btn = QPushButton("Supprimer"); delete_btn.clicked.connect(self.delete_chat); history_actions.addWidget(delete_btn)
         side.addLayout(history_actions)
         self.search = QLineEdit(); self.search.setPlaceholderText("⌕  Rechercher dans l'historique…"); self.search.textChanged.connect(self.refresh_history); side.addWidget(self.search)
@@ -123,6 +124,27 @@ class NovaWindow(QMainWindow):
             with open(path, "w", encoding="utf-8") as f: f.write(content)
             self.status.setText("●  Conversation exportée")
         except OSError as exc: QMessageBox.critical(self, "Export impossible", str(exc))
+    def import_chats(self):
+        path, _ = QFileDialog.getOpenFileName(self, "Importer des conversations Nova4", "", "Sauvegarde JSON (*.json)")
+        if not path: return
+        try:
+            with open(path, "r", encoding="utf-8") as f: data = json.load(f)
+            incoming = data if isinstance(data, list) else data.get("conversations", [])
+            if not isinstance(incoming, list): raise ValueError("Format de sauvegarde invalide.")
+            imported = []
+            for item in incoming:
+                if not isinstance(item, dict) or not isinstance(item.get("messages"), list): continue
+                messages = [{"role": m["role"], "content": str(m["content"])[:12000]} for m in item["messages"]
+                            if isinstance(m, dict) and m.get("role") in ("user", "assistant") and isinstance(m.get("content"), str)]
+                if messages:
+                    imported.append({"id": str(uuid.uuid4()), "title": str(item.get("title", "Conversation importée"))[:100],
+                                     "messages": messages, "updated_at": datetime.now().timestamp()})
+            if not imported: raise ValueError("Aucune conversation valide dans ce fichier.")
+            self.chats = imported + self.chats; self.active_id = imported[0]["id"]
+            self.save_history(); self.refresh_history(); self.render_chat()
+            QMessageBox.information(self, "Import terminé", str(len(imported)) + " conversation(s) importée(s).")
+        except (OSError, ValueError, TypeError) as exc:
+            QMessageBox.critical(self, "Import impossible", str(exc))
     def delete_chat(self):
         c = self.current()
         if not c: return
