@@ -42,3 +42,28 @@ Le workflow GitHub Actions génère le projet natif Capacitor et construit un AP
 
 ## Important
 GitHub Pages peut héberger le frontend, mais ne fait pas tourner le modèle IA. Un serveur backend accessible en HTTPS est indispensable pour les clients web et mobile. Pour une mise en production, restreindre CORS aux domaines autorisés, ajouter authentification et limitation de débit, et ne jamais placer de secret dans le frontend. Un Quick Tunnel Cloudflare est temporaire : son URL change à chaque redémarrage et toute personne qui la connaît peut appeler cette API tant qu'aucune authentification n'est activée. Ne pas publier cette URL.
+
+## Entraîner Nova depuis le site
+
+L'onglet **Paramètres → Entraînement** permet d'envoyer un dataset JSONL au backend et de lancer un fine-tuning LoRA de Qwen2.5-1.5B-Instruct. Le fichier est limité à 20 Mo et doit contenir une ligne JSON par exemple, avec un tableau `messages` contenant au moins un message `user` et un message `assistant`.
+
+L'entraînement nécessite un serveur équipé d'un GPU NVIDIA compatible CUDA. Un GPU AMD Radeon ne fournit pas CUDA pour ce workflow ; une session Google Colab avec GPU T4 ou un serveur NVIDIA peut être utilisé. GitHub Pages ne fait qu'afficher le panneau : le calcul se déroule sur le serveur configuré dans **Paramètres → Connexion**.
+
+Avant de lancer l'API, configure un jeton administrateur long et aléatoire dans l'environnement du serveur :
+
+```bash
+export NOVA_TRAINING_TOKEN="remplace-par-un-secret-long-et-aleatoire"
+export NOVA_TRAINING_OUTPUT="/chemin/persistant/checkpoints/web_training"
+export NOVA_DEVICE="cuda"
+```
+
+Sous PowerShell :
+```powershell
+$env:NOVA_TRAINING_TOKEN = "remplace-par-un-secret-long-et-aleatoire"
+$env:NOVA_TRAINING_OUTPUT = "checkpoints/web_training"
+$env:NOVA_DEVICE = "cuda"
+```
+
+Installe aussi les dépendances actualisées avec `pip install -r app/backend/requirements.txt`, puis redémarre l'API. Le panneau affiche si le serveur a un GPU CUDA et si l'entraînement est activé. Le jeton est transmis dans l'en-tête Authorization et conservé uniquement dans la session du navigateur. Ne le mets jamais dans le code frontend ni dans Git.
+
+Les adaptateurs entraînés sont sauvegardés dans `NOVA_TRAINING_OUTPUT` et le nouvel adaptateur est sélectionné automatiquement pour les prochaines réponses après la fin du fine-tuning. Pendant l'entraînement, les requêtes de chat sont temporairement suspendues. Prévois un volume persistant et sauvegarde les adaptateurs importants.
