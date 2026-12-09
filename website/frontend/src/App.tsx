@@ -55,6 +55,9 @@ export default function App() {
   const [trainingFile, setTrainingFile] = useState<File | null>(null);
   const [trainingEpochs, setTrainingEpochs] = useState(2);
   const [trainingRate, setTrainingRate] = useState("0.00002");
+  const [wikiTopic, setWikiTopic] = useState("culture générale");
+  const [wikiArticles, setWikiArticles] = useState(10);
+  const [wikiLanguage, setWikiLanguage] = useState("fr");
   const [trainingStatus, setTrainingStatus] = useState<any>(null);
   const [trainingBusy, setTrainingBusy] = useState(false);
   const [query, setQuery] = useState("");
@@ -113,6 +116,26 @@ export default function App() {
       if (picker) picker.value = "";
       refreshTrainingStatus();
     } catch (error) { setNotice(error instanceof Error ? error.message : "Erreur pendant le lancement."); }
+    finally { setTrainingBusy(false); }
+  }
+
+  async function launchWikipediaTraining() {
+    if (!trainingToken || !trainingBusy === false) return;
+    setTrainingBusy(true);
+    try {
+      try { sessionStorage.setItem("nova4_training_token", trainingToken); } catch {}
+      const params = new URLSearchParams({
+        topic: wikiTopic, articles: String(wikiArticles), language: wikiLanguage,
+        epochs: String(trainingEpochs), learning_rate: trainingRate,
+      });
+      const response = await fetch(apiUrl.replace(/\\/$/, "") + "/api/training/wikipedia?" + params.toString(), {
+        method: "POST", headers: { Authorization: "Bearer " + trainingToken },
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.detail || "Impossible de récupérer Wikipedia.");
+      setNotice("Entraînement Wikipedia lancé : " + data.examples + " articles.");
+      refreshTrainingStatus();
+    } catch (error) { setNotice(error instanceof Error ? error.message : "Erreur avec Wikipedia."); }
     finally { setTrainingBusy(false); }
   }
 
@@ -255,14 +278,27 @@ export default function App() {
             <label className="field-label">Jeton administrateur</label>
             <div className="training-token-wrap"><KeyRound size={15} /><input className="api-input" type="password" autoComplete="off" value={trainingToken} onChange={e => setTrainingToken(e.target.value)} placeholder="Jeton défini par l'administrateur du serveur" /></div>
             <small className="field-help">Le jeton est gardé uniquement dans la session de ce navigateur. Ne le partage jamais.</small>
-            <label className="field-label">Jeu de données (.jsonl, 20 Mo maximum)</label>
-            <input id="training-dataset" className="training-file" type="file" accept=".jsonl,application/jsonl,application/x-ndjson" onChange={e => setTrainingFile(e.target.files?.[0] || null)} />
-            <small className="field-help">Chaque ligne doit contenir un objet avec un tableau "messages", incluant au moins un message user et un message assistant.</small>
+            <div className="wiki-training-card">
+              <div className="wiki-heading"><BrainCircuit size={18} /><div><b>Entraîner depuis Wikipedia</b><small>Pas besoin d'importer tes propres données</small></div></div>
+              <label className="field-label">Sujet à apprendre</label>
+              <input className="api-input" value={wikiTopic} onChange={e => setWikiTopic(e.target.value)} maxLength={160} placeholder="Ex. : astronomie, histoire de France, biologie…" />
+              <div className="training-options">
+                <div><label className="field-label">Nombre d'articles</label><select value={wikiArticles} onChange={e => setWikiArticles(Number(e.target.value))}><option value={5}>5 articles</option><option value={10}>10 articles</option><option value={20}>20 articles</option><option value={30}>30 articles</option><option value={50}>50 articles</option></select></div>
+                <div><label className="field-label">Langue</label><select value={wikiLanguage} onChange={e => setWikiLanguage(e.target.value)}><option value="fr">Français</option><option value="en">Anglais</option></select></div>
+              </div>
+              <button className="primary-action training-launch" onClick={launchWikipediaTraining} disabled={!online || !trainingToken || wikiTopic.trim().length < 2 || trainingBusy || trainingStatus?.status === "running"}>{trainingBusy ? <Loader2 size={15} className="spin" /> : <Play size={15} />} {trainingBusy ? "Préparation…" : "Lancer avec Wikipedia"}</button>
+              <small className="field-help">Nova récupère les articles du sujet, crée automatiquement les exemples et lance le fine-tuning. Les textes Wikipedia sont réutilisés sous CC BY-SA 4.0 avec attribution des articles.</small>
+            </div>
+            <details className="training-manual-import"><summary>Ou importer mon propre fichier JSONL</summary>
+              <label className="field-label">Jeu de données (.jsonl, 20 Mo maximum)</label>
+              <input id="training-dataset" className="training-file" type="file" accept=".jsonl,application/jsonl,application/x-ndjson" onChange={e => setTrainingFile(e.target.files?.[0] || null)} />
+              <small className="field-help">Chaque ligne doit contenir un objet avec un tableau "messages", incluant au moins un message user et un message assistant.</small>
+              <button className="primary-action training-launch" onClick={launchTraining} disabled={!online || !trainingToken || !trainingFile || trainingBusy || trainingStatus?.status === "running"}>Importer et lancer l'entraînement</button>
+            </details>
             <div className="training-options">
               <div><label className="field-label">Époques</label><select value={trainingEpochs} onChange={e => setTrainingEpochs(Number(e.target.value))}><option value={1}>1</option><option value={2}>2</option><option value={3}>3</option><option value={4}>4</option><option value={5}>5</option></select></div>
               <div><label className="field-label">Taux d'apprentissage</label><select value={trainingRate} onChange={e => setTrainingRate(e.target.value)}><option value="0.00001">0.00001</option><option value="0.00002">0.00002</option><option value="0.00005">0.00005</option><option value="0.0001">0.0001</option></select></div>
             </div>
-            <button className="primary-action training-launch" onClick={launchTraining} disabled={!online || !trainingToken || !trainingFile || trainingBusy || trainingStatus?.status === "running"}>{trainingBusy ? <Loader2 size={15} className="spin" /> : <Play size={15} />} {trainingBusy ? "Lancement…" : "Lancer l'entraînement"}</button>
             {trainingStatus?.status === "failed" && <p className="training-error">{trainingStatus.message}</p>}
             <div className="privacy-card"><Cpu size={18} /><div><b>Configuration nécessaire</b><p>Le serveur doit avoir CUDA, les dépendances PyTorch/Transformers/PEFT et la variable NOVA_TRAINING_TOKEN. Un PC avec GPU AMD Radeon ne fournit pas CUDA : utilise un GPU NVIDIA, par exemple une session Colab T4.</p></div></div>
           </div>}
