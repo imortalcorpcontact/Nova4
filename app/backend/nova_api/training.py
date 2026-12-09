@@ -50,6 +50,61 @@ def validate_jsonl(path: Path) -> int:
     return count
 
 
+
+def create_wikipedia_dataset(topic: str, max_articles: int, language: str = "fr") -> tuple[str, int]:
+    """Build a small attributed SFT dataset from Wikipedia article extracts."""
+    import requests
+
+    topic = topic.strip()
+    if len(topic) < 2 or len(topic) > 160:
+        raise ValueError("Le sujet doit contenir entre 2 et 160 caractères.")
+    if language not in {"fr", "en"}:
+        raise ValueError("Langue Wikipedia non prise en charge.")
+    if max_articles < 2 or max_articles > 50:
+        raise ValueError("Choisis entre 2 et 50 articles.")
+    endpoint = f"https://{language}.wikipedia.org/w/api.php"
+    headers = {
+        "User-Agent": "NovaIA/1.0 (https://imortalcorpcontact.github.io/Nova4/; contact via site)",
+        "Api-User-Agent": "NovaIA/1.0 (https://imortalcorpcontact.github.io/Nova4/)",
+    }
+    response = requests.get(endpoint, params={
+        "action": "query", "format": "json", "generator": "search",
+        "gsrsearch": topic, "gsrnamespace": 0, "gsrlimit": max_articles,
+        "prop": "extracts|info", "explaintext": 1, "exchars": 3500,
+        "inprop": "url",
+    }, headers=headers, timeout=30)
+    response.raise_for_status()
+    pages = response.json().get("query", {}).get("pages", {})
+    rows = []
+    for page in sorted(pages.values(), key=lambda p: p.get("index", 999)):
+        title = page.get("title", "").strip()
+        extract = page.get("extract", "").strip()
+        url = page.get("fullurl") or f"https://{language}.wikipedia.org/wiki/{requests.utils.quote(title.replace(' ', '_'))}"
+        if len(extract) < 250:
+            continue
+        answer = (
+            extract + "\\n\\nSource : Wikipedia — " + title + " (" + url + "). "
+            "Texte adapté depuis Wikipedia, licence CC BY-SA 4.0."
+        )
+        rows.append({"messages": [
+            {"role": "user", "content": "Explique-moi le sujet suivant : " + title + "."},
+            {"role": "assistant", "content": answer},
+        ]})
+    if len(rows) < 2:
+        raise ValueError("Wikipedia n'a pas fourni assez d'articles exploitables pour ce sujet. Essaie un thème plus large.")
+    temp = __import__("tempfile").NamedTemporaryFile(
+        prefix="nova4-wikipedia-", suffix=".jsonl", delete=False, mode="w", encoding="utf-8"
+    )
+    try:
+        for row in rows:
+            temp.write(json.dumps(row, ensure_ascii=False) + "\\n")
+        temp.close()
+        return temp.name, len(rows)
+    except Exception:
+        temp.close()
+        Path(temp.name).unlink(missing_ok=True)
+        raise
+
 def start_training(dataset_path: str, epochs: int, learning_rate: float) -> None:
     global _worker
     current = snapshot()
