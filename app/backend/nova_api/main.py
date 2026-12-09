@@ -85,12 +85,16 @@ def _require_training_admin(authorization: str | None) -> None:
 
 @app.get("/api/training/status")
 def training_status():
-    import torch
+    try:
+        import torch
+        cuda_available = torch.cuda.is_available()
+    except Exception:
+        cuda_available = False
     state = training.snapshot()
     state.pop("output_dir", None)
     return {
         **state,
-        "cuda_available": torch.cuda.is_available(),
+        "cuda_available": cuda_available,
         "training_enabled": bool(os.getenv("NOVA_TRAINING_TOKEN")),
     }
 
