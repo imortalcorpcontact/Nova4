@@ -36,3 +36,21 @@ def test_chat_rejects_oversized_personal_instructions():
         json={"messages": [{"role": "user", "content": "Salut"}], "instructions": "x" * 2001},
     )
     assert response.status_code == 422
+
+
+def test_training_status_is_public_but_does_not_expose_server_paths():
+    response = client.get("/api/training/status")
+    assert response.status_code == 200
+    data = response.json()
+    assert "cuda_available" in data
+    assert "training_enabled" in data
+    assert "output_dir" not in data
+
+
+def test_training_start_requires_admin_token(monkeypatch):
+    monkeypatch.delenv("NOVA_TRAINING_TOKEN", raising=False)
+    response = client.post(
+        "/api/training/start",
+        files={"dataset": ("examples.jsonl", '{"messages":[{"role":"user","content":"Salut"},{"role":"assistant","content":"Bonjour"}]}\n', "application/jsonl")},
+    )
+    assert response.status_code == 503
