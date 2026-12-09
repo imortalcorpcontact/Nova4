@@ -54,3 +54,30 @@ def test_training_start_requires_admin_token(monkeypatch):
         files={"dataset": ("examples.jsonl", '{"messages":[{"role":"user","content":"Salut"},{"role":"assistant","content":"Bonjour"}]}\n', "application/jsonl")},
     )
     assert response.status_code == 503
+
+
+def test_wikipedia_training_requires_admin_token(monkeypatch):
+    monkeypatch.delenv("NOVA_TRAINING_TOKEN", raising=False)
+    response = client.post(
+        "/api/training/wikipedia",
+        params={"topic": "astronomie", "articles": 5},
+    )
+    assert response.status_code == 503
+
+
+def test_wikipedia_training_starts_with_server_generated_dataset(monkeypatch, tmp_path):
+    from nova_api import training
+
+    dataset = tmp_path / "wiki.jsonl"
+    dataset.write_text('{"messages":[{"role":"user","content":"Sujet"},{"role":"assistant","content":"Réponse"}]}\n', encoding="utf-8")
+    monkeypatch.setenv("NOVA_TRAINING_TOKEN", "test-secret")
+    monkeypatch.setattr(training, "create_wikipedia_dataset", lambda topic, articles, language: (str(dataset), 7))
+    monkeypatch.setattr(training, "start_training", lambda path, epochs, rate: None)
+    response = client.post(
+        "/api/training/wikipedia",
+        params={"topic": "astronomie", "articles": 5, "language": "fr"},
+        headers={"Authorization": "Bearer test-secret"},
+    )
+    assert response.status_code == 200
+    assert response.json()["examples"] == 7
+    assert response.json()["source"] == "Wikipedia"
