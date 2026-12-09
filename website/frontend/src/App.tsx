@@ -120,7 +120,7 @@ export default function App() {
   }
 
   async function launchWikipediaTraining() {
-    if (!trainingToken || !trainingBusy === false) return;
+    if (!trainingToken || trainingBusy) return;
     setTrainingBusy(true);
     try {
       try { sessionStorage.setItem("nova4_training_token", trainingToken); } catch {}
