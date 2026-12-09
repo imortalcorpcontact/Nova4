@@ -53,6 +53,8 @@ def health():
 
 @app.post("/api/chat", response_model=ChatResponse)
 def chat(payload: ChatRequest):
+    if training.snapshot()["status"] == "running":
+        raise HTTPException(status_code=503, detail="Nova est en cours d'entraînement. Réessaie lorsque l'entraînement sera terminé.")
     try:
         reply = engine.generate(
             [message.model_dump() for message in payload.messages],
