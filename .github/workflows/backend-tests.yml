@@ -17,7 +17,7 @@ jobs:
         with:
           python-version: "3.11"
       - name: Install lightweight API test dependencies
-        run: pip install 'fastapi>=0.115,<1' 'pydantic>=2.8,<3' pytest httpx
+        run: pip install 'fastapi>=0.115,<1' 'pydantic>=2.8,<3' 'python-multipart>=0.0.9,<1' pytest httpx
       - name: Test API
         working-directory: app/backend
         run: PYTHONPATH=. pytest -q
