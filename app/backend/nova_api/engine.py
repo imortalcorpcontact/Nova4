@@ -2,17 +2,64 @@
 from __future__ import annotations
 
 import os
+import re
 import threading
+import unicodedata
 from pathlib import Path
 from typing import Any
 
-SYSTEM_PROMPT = """Tu es Nova, un assistant francophone utile, rigoureux et honnête.
-Tu es développé par Imortal Corp et basé sur Qwen2.5-1.5B-Instruct.
-Réponds clairement en français. N'invente pas de faits. Si tu ignores une information, dis-le.
+SYSTEM_PROMPT = """Tu es Nova, un assistant IA francophone développé par Imortal Corp.
+Ton modèle de base est Qwen2.5-1.5B-Instruct.
+Tu es un logiciel : tu n'es pas humain, tu n'as pas d'âge humain, d'enfance,
+de vécu personnel ni d'années d'apprentissage humain.
+Ne prétends jamais être un robot ayant un âge ou une expérience humaine.
+N'invente jamais ton identité, ton créateur, ton modèle ou des faits personnels.
+Si tu ignores une information, dis-le clairement.
+Réponds en français, avec des explications claires, utiles et honnêtes.
 """
+
+IDENTITY_ANSWER = (
+    "Je suis Nova, un assistant IA francophone développé par Imortal Corp. "
+    "Je suis basé sur le modèle Qwen2.5-1.5B-Instruct. "
+    "Je peux vous aider à répondre à des questions, expliquer des concepts, "
+    "résoudre des problèmes et écrire du code, notamment en Python. "
+    "Je suis un logiciel : je n'ai pas d'âge ni d'expérience humaine."
+)
+CREATOR_ANSWER = "J'ai été développé par Imortal Corp."
+MODEL_ANSWER = "Mon modèle de base est Qwen2.5-1.5B-Instruct."
+
+
+def _normalize_question(value: str) -> str:
+    value = unicodedata.normalize("NFKD", value.lower())
+    value = "".join(char for char in value if not unicodedata.combining(char))
+    value = re.sub(r"[^a-z0-9 ]+", " ", value)
+    return " ".join(value.split())
+
+
+def _identity_reply(messages: list[dict[str, str]]) -> str | None:
+    last_user = next(
+        (item.get("content", "") for item in reversed(messages)
+         if item.get("role") == "user" and isinstance(item.get("content"), str)),
+        "",
+    )
+    question = _normalize_question(last_user)
+    if not question or len(question) > 180:
+        return None
+
+    if re.search(r"\b(quel est|c est quoi|donne moi|quel)\s+(ton|votre)\s+modele\b|\bsur quel modele\b|\btu utilises quel modele\b", question):
+        return MODEL_ANSWER
+    if re.search(r"\b(qui t a cree|qui ta cree|qui t a developpe|qui ta developpe|qui est ton createur|qui t a fabrique|qui ta fabrique)\b", question):
+        return CREATOR_ANSWER
+    if re.fullmatch(r"(qui es tu|qui est tu|tu es qui|vous etes qui|qui etes vous|presente toi|presentez vous|parle moi de toi|parle moi de vous)", question):
+        return IDENTITY_ANSWER
+    if re.search(r"\b(quel age as tu|tu as quel age|quel age a tu|as tu un age|combien d annees d experience|tu as combien d annees)\b", question):
+        return "Je suis une intelligence artificielle, pas une personne. Je n'ai donc pas d'âge ni d'années d'expérience humaine."
+    return None
+
 
 class ModelUnavailable(RuntimeError):
     pass
+
 
 class NovaEngine:
     def __init__(self) -> None:
@@ -77,6 +124,12 @@ class NovaEngine:
         top_p: float = 0.9,
         instructions: str = "",
     ) -> str:
+        # Réponses déterministes pour les questions d'identité : pas de génération
+        # aléatoire, pas de chargement du modèle et aucune possibilité d'inventer.
+        identity_reply = _identity_reply(messages)
+        if identity_reply is not None:
+            return identity_reply
+
         self.load()
         import torch
         system_prompt = SYSTEM_PROMPT
@@ -108,5 +161,6 @@ class NovaEngine:
             return answer or "Je n'ai pas réussi à formuler une réponse. Peux-tu reformuler ?"
         except Exception as exc:
             raise ModelUnavailable(f"Erreur pendant la génération : {exc}") from exc
+
 
 engine = NovaEngine()
