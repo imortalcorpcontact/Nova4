@@ -127,3 +127,37 @@ async def start_training(
     except Exception:
         Path(temp.name).unlink(missing_ok=True)
         raise
+
+
+@app.post("/api/training/wikipedia")
+def start_wikipedia_training(
+    topic: str,
+    articles: int = 10,
+    language: Literal["fr", "en"] = "fr",
+    epochs: int = 2,
+    learning_rate: float = 0.00002,
+    authorization: str | None = Header(default=None),
+):
+    _require_training_admin(authorization)
+    if epochs < 1 or epochs > 5 or learning_rate < 0.000001 or learning_rate > 0.001:
+        raise HTTPException(status_code=400, detail="Paramètres hors limites (1–5 époques, LR 0.000001–0.001).")
+    dataset_path = None
+    try:
+        dataset_path, count = training.create_wikipedia_dataset(topic, articles, language)
+        training.start_training(dataset_path, epochs, learning_rate)
+        return {
+            "status": "started",
+            "examples": count,
+            "source": "Wikipedia",
+            "language": language,
+            "topic": topic,
+            "attribution": "Wikipedia, CC BY-SA 4.0 (selon les articles)",
+        }
+    except (ValueError, RuntimeError) as exc:
+        if dataset_path:
+            Path(dataset_path).unlink(missing_ok=True)
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except Exception as exc:
+        if dataset_path:
+            Path(dataset_path).unlink(missing_ok=True)
+        raise HTTPException(status_code=502, detail=f"Impossible de récupérer les articles Wikipedia : {exc}") from exc
