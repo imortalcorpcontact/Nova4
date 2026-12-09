@@ -83,7 +83,7 @@ def create_wikipedia_dataset(topic: str, max_articles: int, language: str = "fr"
         if len(extract) < 250:
             continue
         answer = (
-            extract + "\\n\\nSource : Wikipedia — " + title + " (" + url + "). "
+            extract + "\n\nSource : Wikipedia — " + title + " (" + url + "). "
             "Texte adapté depuis Wikipedia, licence CC BY-SA 4.0."
         )
         rows.append({"messages": [
@@ -97,7 +97,7 @@ def create_wikipedia_dataset(topic: str, max_articles: int, language: str = "fr"
     )
     try:
         for row in rows:
-            temp.write(json.dumps(row, ensure_ascii=False) + "\\n")
+            temp.write(json.dumps(row, ensure_ascii=False) + "\n")
         temp.close()
         return temp.name, len(rows)
     except Exception:
