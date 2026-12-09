@@ -228,6 +228,8 @@ export default function App() {
       <div className="brand"><div className="brand-mark"><Sparkles size={21} /></div><div><b>Nova4</b><small>IMORTAL CORP</small></div><button className="close-sidebar" onClick={() => setSidebarOpen(false)}><X size={18} /></button></div>
       <button className="new-chat" onClick={newChat}><Plus size={17} /> Nouvelle discussion</button>
       <a className="team-page-link" href="./equipe.html"><Users size={16} /> Présentation des développeurs</a>
+      <a className="team-page-link" href="./offres.html"><Sparkles size={16} /> Découvrir les forfaits</a>
+      <a className="team-page-link" href="./compte.html"><ShieldCheck size={16} /> Mon espace personnel</a>
       <div className="history-tools"><button onClick={exportHistory} disabled={!chats.length}><Download size={14} /> Exporter</button><button onClick={() => importRef.current?.click()}><Upload size={14} /> Importer</button><input ref={importRef} type="file" accept="application/json,.json" hidden onChange={e => importHistory(e.target.files?.[0])} /></div>
       <div className="history-heading">HISTORIQUE <span>{chats.length}</span></div>
       <div className="history-search"><Search size={15} /><input value={query} onChange={e => setQuery(e.target.value)} placeholder="Rechercher une discussion…" /></div>
