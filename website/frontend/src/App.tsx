@@ -128,7 +128,7 @@ export default function App() {
         topic: wikiTopic, articles: String(wikiArticles), language: wikiLanguage,
         epochs: String(trainingEpochs), learning_rate: trainingRate,
       });
-      const response = await fetch(apiUrl.replace(/\\/$/, "") + "/api/training/wikipedia?" + params.toString(), {
+      const response = await fetch(apiUrl.replace(/\/$/, "") + "/api/training/wikipedia?" + params.toString(), {
         method: "POST", headers: { Authorization: "Bearer " + trainingToken },
       });
       const data = await response.json().catch(() => ({}));
