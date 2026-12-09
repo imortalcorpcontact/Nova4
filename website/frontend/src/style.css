@@ -163,3 +163,19 @@
 .theme-light .training-status-card p,.theme-light .training-status-card>small{color:#70728a}
 .theme-light .training-progress{background:#e5e2f2}
 .theme-light .training-file,.theme-light .training-options select{background:#fafaff;border-color:#dfe0ed;color:#292a42}
+
+
+.wiki-training-card{padding:16px;margin:16px 0;background:linear-gradient(145deg,#19172a,#211d35);border:1px solid #55477f;border-radius:13px}
+.wiki-heading{display:flex;align-items:center;gap:10px;color:#c5b5ff;margin-bottom:15px}
+.wiki-heading b,.wiki-heading small{display:block}
+.wiki-heading b{font-size:13px;color:#f0edff}
+.wiki-heading small{font-size:10px;color:#a49bbd;margin-top:3px}
+.wiki-training-card .training-options{margin-top:12px}
+.wiki-training-card .training-launch{margin:14px 0 8px}
+.training-manual-import{margin:15px 0;padding:12px;background:#191826;border:1px solid #39364e;border-radius:9px}
+.training-manual-import summary{cursor:pointer;color:#c5b5ff;font-size:11px;font-weight:600}
+.training-manual-import[open] summary{margin-bottom:13px}
+.theme-light .wiki-training-card{background:#f7f5ff;border-color:#ded5ff}
+.theme-light .wiki-heading b{color:#35304c}
+.theme-light .wiki-heading small{color:#76708c}
+.theme-light .training-manual-import{background:#fafaff;border-color:#dfe0ed}
