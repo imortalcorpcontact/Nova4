@@ -68,6 +68,13 @@ class NovaEngine:
         self._tokenizer: Any = None
         self._device: str | None = None
 
+    def unload(self) -> None:
+        """Release the active inference model so a newly trained adapter can load."""
+        with self._lock:
+            self._model = None
+            self._tokenizer = None
+            self._device = None
+
     @property
     def loaded(self) -> bool:
         return self._model is not None and self._tokenizer is not None
