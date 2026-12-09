@@ -15,7 +15,7 @@ header{height:72px;border-bottom:1px solid #29263d;background:#11111bdc;display:
 main{width:min(1120px,calc(100% - 40px));margin:65px auto 90px}.eyebrow{color:#a394ff;letter-spacing:2.5px;font-weight:700;font-size:10px;text-align:center}.heading{text-align:center;font:800 clamp(34px,6vw,54px) Manrope;letter-spacing:-1.8px;margin:12px 0}.heading span{background:linear-gradient(90deg,#b6a8ff,#86a5ff);background-clip:text;color:transparent}.intro{text-align:center;color:#aaa6bd;line-height:1.8;max-width:700px;margin:0 auto 42px;font-size:15px}
 .founders{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:stretch}
 .card{padding:27px 24px;border:1px solid #39334f;border-radius:20px;background:linear-gradient(145deg,#1b1a2b,#14131f);box-shadow:0 24px 80px #0004;display:flex;flex-direction:column;min-width:0}
-.avatar{width:94px;height:94px;border-radius:25px;margin:0 auto 19px;display:grid;place-items:center;background:linear-gradient(145deg,#9885ff,#5142ae);font:800 36px Manrope;color:white;box-shadow:0 12px 35px #7662ff35;overflow:hidden}
+.avatar{width:94px;height:94px;border-radius:25px;margin:0 auto 19px;display:block;object-fit:cover;box-shadow:0 12px 35px #7662ff35;overflow:hidden}
 .avatar.fox{background:linear-gradient(145deg,#f4f0e9,#b5a99a);font-size:48px}
 .avatar.nyvex{background:linear-gradient(145deg,#b4a4ff,#5142ae);font-size:45px}
 .avatar.w4{background:linear-gradient(145deg,#24243a,#11111b);border:2px solid #7d6de0;font:800 25px monospace;letter-spacing:-2px;image-rendering:pixelated}
@@ -38,7 +38,7 @@ footer{text-align:center;color:#706b84;font-size:11px;padding:25px;border-top:1p
 <p class="intro">NovaIA est un projet d’intelligence artificielle conversationnelle imaginé et développé ensemble par ses trois cofondateurs : fox.zip, Nyvex et W4ANNASILLY. Chacun fait partie de l’équipe fondatrice.</p>
 <section class="founders" aria-label="Les trois cofondateurs de NovaIA">
 <article class="card">
-<div class="avatar fox" role="img" aria-label="Avatar renard de fox.zip">🦊</div>
+<img class="avatar fox" src="./assets/avatars/fox.zip.webp" alt="Photo de profil de fox.zip">
 <span class="tag">COFONDATEUR · DÉVELOPPEUR</span>
 <h2>fox.zip</h2><p class="handle">xq5c</p>
 <div class="role">TECH ENTHUSIAST • DEVELOPER • CYBERSECURITY</div>
@@ -53,7 +53,7 @@ footer{text-align:center;color:#706b84;font-size:11px;padding:25px;border-top:1p
 <div class="links"><a href="https://discord.gg/zmRdmNqgMM" target="_blank" rel="noopener noreferrer">Discord communautaire ↗</a></div>
 </article>
 <article class="card">
-<div class="avatar nyvex" role="img" aria-label="Avatar N de Nyvex">N</div>
+<img class="avatar nyvex" src="./assets/avatars/nyvex.webp" alt="Logo de profil de Nyvex">
 <span class="tag">COFONDATEUR · DÉVELOPPEUR</span>
 <h2>Nyvex</h2><p class="handle">Création • Développement</p>
 <div class="role">DEVELOPER • CREATOR</div>
@@ -65,7 +65,7 @@ footer{text-align:center;color:#706b84;font-size:11px;padding:25px;border-top:1p
 <div class="links"><a href="https://discord.gg/AjKR6bwu3D" target="_blank" rel="noopener noreferrer">Discord ↗</a></div>
 </article>
 <article class="card">
-<div class="avatar w4" role="img" aria-label="Avatar provisoire W4ANNASILLY">W4</div>
+<img class="avatar w4" src="./assets/avatars/W4ANNASILLY.webp" alt="Photo de profil de W4ANNASILLY">
 <span class="tag">COFONDATEUR · DESIGNER</span>
 <h2>W4ANNASILLY</h2><p class="handle">Design • Identité visuelle</p>
 <div class="role">DESIGNER • NOVAIA</div>
