@@ -107,15 +107,17 @@ def create_wikipedia_dataset(topic: str, max_articles: int, language: str = "fr"
 
 def start_training(dataset_path: str, epochs: int, learning_rate: float) -> None:
     global _worker
-    current = snapshot()
-    if current["status"] == "running":
-        raise RuntimeError("Un entraînement est déjà en cours.")
-    _set(status="running", progress=0, message="Préparation du jeu de données…",
-         started_at=time.time(), finished_at=None, output_dir=None)
-    _worker = threading.Thread(
-        target=_run, args=(dataset_path, epochs, learning_rate), daemon=True
-    )
-    _worker.start()
+    with _lock:
+        if _state["status"] == "running":
+            raise RuntimeError("Un entraînement est déjà en cours.")
+        _state.update(
+            status="running", progress=0, message="Préparation du jeu de données…",
+            started_at=time.time(), finished_at=None, output_dir=None,
+        )
+        _worker = threading.Thread(
+            target=_run, args=(dataset_path, epochs, learning_rate), daemon=True
+        )
+        _worker.start()
 
 
 def _run(dataset_path: str, epochs: int, learning_rate: float) -> None:
