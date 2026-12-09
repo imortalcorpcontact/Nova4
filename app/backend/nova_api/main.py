@@ -1,12 +1,16 @@
 """Nova4 API shared by desktop, web and Android."""
 import os
+import secrets
+import tempfile
+from pathlib import Path
 from typing import Literal
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, File, Header, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
 from .engine import ModelUnavailable, engine
+from . import training
 
 app = FastAPI(title="Nova4 API", version="0.1.0")
 origins = [x.strip() for x in os.getenv("NOVA_CORS_ORIGINS", "*").split(",") if x.strip()]
@@ -66,3 +70,52 @@ def ready():
     if not engine.loaded:
         raise HTTPException(status_code=503, detail="Le modèle n'est pas encore chargé.")
     return {"status": "ready"}
+
+
+def _require_training_admin(authorization: str | None) -> None:
+    expected = os.getenv("NOVA_TRAINING_TOKEN", "")
+    if not expected:
+        raise HTTPException(status_code=503, detail="Entraînement désactivé : configure NOVA_TRAINING_TOKEN sur le serveur.")
+    supplied = authorization.removeprefix("Bearer ").strip() if authorization else ""
+    if not secrets.compare_digest(supplied, expected):
+        raise HTTPException(status_code=401, detail="Jeton administrateur invalide.")
+
+
+@app.get("/api/training/status")
+def training_status():
+    import torch
+    return {
+        **training.snapshot(),
+        "cuda_available": torch.cuda.is_available(),
+        "training_enabled": bool(os.getenv("NOVA_TRAINING_TOKEN")),
+    }
+
+
+@app.post("/api/training/start")
+async def start_training(
+    dataset: UploadFile = File(...),
+    epochs: int = 2,
+    learning_rate: float = 0.00002,
+    authorization: str | None = Header(default=None),
+):
+    _require_training_admin(authorization)
+    if not dataset.filename or not dataset.filename.lower().endswith(".jsonl"):
+        raise HTTPException(status_code=400, detail="Importe un fichier .jsonl.")
+    if epochs < 1 or epochs > 5 or learning_rate < 0.000001 or learning_rate > 0.001:
+        raise HTTPException(status_code=400, detail="Paramètres hors limites (1–5 époques, LR 0.000001–0.001).")
+    raw = await dataset.read(20 * 1024 * 1024 + 1)
+    if len(raw) > 20 * 1024 * 1024:
+        raise HTTPException(status_code=413, detail="Fichier trop volumineux (maximum 20 Mo).")
+    temp = tempfile.NamedTemporaryFile(prefix="nova4-training-", suffix=".jsonl", delete=False)
+    try:
+        temp.write(raw)
+        temp.close()
+        count = training.validate_jsonl(Path(temp.name))
+        training.start_training(temp.name, epochs, learning_rate)
+        return {"status": "started", "examples": count}
+    except (ValueError, RuntimeError) as exc:
+        Path(temp.name).unlink(missing_ok=True)
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except Exception:
+        Path(temp.name).unlink(missing_ok=True)
+        raise
