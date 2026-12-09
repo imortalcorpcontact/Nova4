@@ -73,6 +73,8 @@ def _run(dataset_path: str, epochs: int, learning_rate: float) -> None:
         )
         if not torch.cuda.is_available():
             raise RuntimeError("Aucun GPU CUDA détecté. Lance le backend sur un serveur NVIDIA CUDA (ex. Colab avec GPU T4).")
+        from .engine import engine
+        engine.unload()
         model_id = os.getenv("NOVA_MODEL_ID", "Qwen/Qwen2.5-1.5B-Instruct")
         output = Path(os.getenv("NOVA_TRAINING_OUTPUT", "checkpoints/web_training"))
         output.mkdir(parents=True, exist_ok=True)
