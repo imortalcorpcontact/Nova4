@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { Send, Settings2, Sparkles, Wifi, WifiOff, Plus, Search, MessageSquare, Trash2, Menu, X, Download, Upload, Copy, SlidersHorizontal, ShieldCheck, Database, Sun, Moon, Square, RotateCcw, Check, AlertCircle, Users } from "lucide-react";
+import { Send, Settings2, Sparkles, Wifi, WifiOff, Plus, Search, MessageSquare, Trash2, Menu, X, Download, Upload, Copy, SlidersHorizontal, ShieldCheck, Database, Sun, Moon, Square, RotateCcw, Check, AlertCircle, Users, BrainCircuit, Play, Loader2, Cpu, KeyRound } from "lucide-react";
 
 type Message = { role: "user" | "assistant"; content: string };
 type Chat = { id: string; title: string; updatedAt: number; messages: Message[] };
@@ -50,7 +50,13 @@ export default function App() {
   const [online, setOnline] = useState(false);
   const [modelReady, setModelReady] = useState(false);
   const [settings, setSettings] = useState(false);
-  const [settingsTab, setSettingsTab] = useState<"general" | "personal" | "privacy" | "api">("general");
+  const [settingsTab, setSettingsTab] = useState<"general" | "personal" | "privacy" | "api" | "training">("general");
+  const [trainingToken, setTrainingToken] = useState(() => { try { return sessionStorage.getItem("nova4_training_token") || ""; } catch { return ""; } });
+  const [trainingFile, setTrainingFile] = useState<File | null>(null);
+  const [trainingEpochs, setTrainingEpochs] = useState(2);
+  const [trainingRate, setTrainingRate] = useState("0.00002");
+  const [trainingStatus, setTrainingStatus] = useState<any>(null);
+  const [trainingBusy, setTrainingBusy] = useState(false);
   const [query, setQuery] = useState("");
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [notice, setNotice] = useState("");
@@ -75,6 +81,40 @@ export default function App() {
   }, [apiUrl]);
   useEffect(() => { bottom.current?.scrollIntoView({ behavior: "smooth" }); }, [messages, busy]);
   useEffect(() => { if (!notice) return; const id = window.setTimeout(() => setNotice(""), 3500); return () => window.clearTimeout(id); }, [notice]);
+
+
+  async function refreshTrainingStatus() {
+    try {
+      const response = await fetch(apiUrl.replace(/\/$/, "") + "/api/training/status", { signal: AbortSignal.timeout(7000) });
+      if (!response.ok) throw new Error("Statut indisponible");
+      setTrainingStatus(await response.json());
+    } catch { setTrainingStatus(null); }
+  }
+  useEffect(() => {
+    if (!settings || settingsTab !== "training") return;
+    refreshTrainingStatus();
+    const id = window.setInterval(refreshTrainingStatus, 3000);
+    return () => window.clearInterval(id);
+  }, [settings, settingsTab, apiUrl]);
+  async function launchTraining() {
+    if (!trainingFile || !trainingToken || trainingBusy) return;
+    setTrainingBusy(true);
+    try {
+      try { sessionStorage.setItem("nova4_training_token", trainingToken); } catch {}
+      const form = new FormData();
+      form.append("dataset", trainingFile);
+      const url = apiUrl.replace(/\/$/, "") + "/api/training/start?epochs=" + trainingEpochs + "&learning_rate=" + trainingRate;
+      const response = await fetch(url, { method: "POST", headers: { Authorization: "Bearer " + trainingToken }, body: form });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.detail || "Impossible de lancer l'entraînement.");
+      setNotice("Entraînement lancé avec " + data.examples + " exemples.");
+      setTrainingFile(null);
+      const picker = document.getElementById("training-dataset") as HTMLInputElement | null;
+      if (picker) picker.value = "";
+      refreshTrainingStatus();
+    } catch (error) { setNotice(error instanceof Error ? error.message : "Erreur pendant le lancement."); }
+    finally { setTrainingBusy(false); }
+  }
 
   function updatePref<K extends keyof Preferences>(key: K, value: Preferences[K]) { setPrefs(prev => ({ ...prev, [key]: value })); }
   function newChat() {
@@ -197,11 +237,35 @@ export default function App() {
           <button className={settingsTab === "personal" ? "active" : ""} onClick={() => setSettingsTab("personal")}><Sparkles size={15} /> Personnalisation</button>
           <button className={settingsTab === "privacy" ? "active" : ""} onClick={() => setSettingsTab("privacy")}><ShieldCheck size={15} /> Données</button>
           <button className={settingsTab === "api" ? "active" : ""} onClick={() => setSettingsTab("api")}><Wifi size={15} /> Connexion</button>
+          <button className={settingsTab === "training" ? "active" : ""} onClick={() => setSettingsTab("training")}><BrainCircuit size={15} /> Entraînement</button>
         </nav>
         <div className="settings-content">
           {settingsTab === "general" && <div className="settings-section"><h3>Apparence</h3><div className="setting-row"><div><b>Thème</b><small>Choisis l'apparence de Nova4.</small></div><select value={prefs.theme} onChange={e => updatePref("theme", e.target.value as Preferences["theme"])}><option value="dark">Sombre</option><option value="light">Clair</option></select></div><div className="setting-row"><div><b>Taille du texte</b><small>Confort de lecture des réponses.</small></div><select value={prefs.fontSize} onChange={e => updatePref("fontSize", Number(e.target.value))}><option value={13}>Petite</option><option value={14}>Normale</option><option value={16}>Grande</option><option value={18}>Très grande</option></select></div><div className="setting-row"><div><b>Envoyer avec Entrée</b><small>Désactive pour écrire plusieurs lignes plus facilement.</small></div><input type="checkbox" checked={prefs.enterToSend} onChange={e => updatePref("enterToSend", e.target.checked)} /></div><div className="setting-divider" /><h3>Réponses de Nova</h3><div className="setting-row"><div><b>Longueur maximale</b><small>Nombre maximal de nouveaux tokens par réponse.</small></div><select value={prefs.maxTokens} onChange={e => updatePref("maxTokens", Number(e.target.value))}><option value={256}>Courte · 256</option><option value={384}>Standard · 384</option><option value={512}>Longue · 512</option><option value={768}>Très longue · 768</option></select></div><div className="setting-row stacked"><div><b>Créativité · {prefs.temperature.toFixed(1)}</b><small>Plus bas : réponses plus prévisibles. Plus haut : plus de variété.</small></div><input className="range" type="range" min="0.2" max="1.2" step="0.1" value={prefs.temperature} onChange={e => updatePref("temperature", Number(e.target.value))} /></div></div>}
           {settingsTab === "personal" && <div className="settings-section"><h3>Instructions personnelles</h3><p className="section-intro">Indique à Nova comment te répondre. Ces consignes sont envoyées avec tes messages à ton serveur Nova.</p><label className="field-label">Ce que Nova doit savoir ou respecter</label><textarea className="instructions-input" maxLength={2000} value={prefs.instructions} onChange={e => updatePref("instructions", e.target.value)} placeholder="Ex. : Réponds en français, avec des explications détaillées et des exemples concrets…" /><small className="field-help">{prefs.instructions.length}/2000 caractères</small><div className="setting-divider" /><div className="setting-row stacked"><div><b>Utiliser les autres discussions comme contexte</b><small>Ajoute à la requête quelques extraits de tes trois discussions les plus récentes. Désactivé par défaut. Les extraits sont envoyés à ton API Nova uniquement lorsque tu poses une question.</small></div><input type="checkbox" checked={prefs.useOtherChats} onChange={e => updatePref("useOtherChats", e.target.checked)} /></div></div>}
           {settingsTab === "privacy" && <div className="settings-section"><h3>Confidentialité et données</h3><div className="privacy-card"><ShieldCheck size={20} /><div><b>Stockage local</b><p>Par défaut, l'historique et les préférences sont enregistrés dans le stockage de ce navigateur. Ils ne sont pas synchronisés entre appareils.</p></div></div><div className="setting-row stacked"><div><b>Autoriser l'utilisation de mes discussions pour préparer des données d'entraînement</b><small>Consentement facultatif. Si activé, tu peux exporter manuellement des paires question/réponse au format JSONL pour ton propre pipeline d'entraînement. Nova4 ne téléverse rien et n'entraîne aucun modèle automatiquement.</small></div><input type="checkbox" checked={prefs.trainingConsent} onChange={e => updatePref("trainingConsent", e.target.checked)} /></div><button className="secondary-action" onClick={exportTrainingData} disabled={!prefs.trainingConsent || !chats.length}><Database size={15} /> Exporter un jeu de données local</button><p className="section-intro">L'export contient les messages et réponses de tes conversations. Vérifie et anonymise les données avant de les utiliser pour entraîner un modèle.</p><div className="setting-divider" /><div className="setting-row"><div><b>Exporter toutes mes conversations</b><small>Télécharger une sauvegarde JSON.</small></div><button className="secondary-action compact" onClick={exportHistory}><Download size={14} /> Exporter</button></div><div className="setting-row danger-row"><div><b>Effacer l'historique</b><small>Supprime les conversations de ce navigateur.</small></div><button className="danger-action" onClick={clearHistory}><Trash2 size={14} /> Tout effacer</button></div></div>}
+          {settingsTab === "training" && <div className="settings-section">
+            <h3>Entraîner Nova</h3>
+            <p className="section-intro">Lance un fine-tuning LoRA du modèle Nova à partir d'un jeu de données JSONL. L'entraînement tourne sur le serveur relié à cette API, pas dans ton navigateur.</p>
+            <div className="training-status-card">
+              <div className="training-status-top"><span className={trainingStatus?.status === "running" ? "status-dot training-pulse" : trainingStatus?.status === "completed" ? "status-dot good" : "status-dot"} /><b>{trainingStatus?.status === "running" ? "Entraînement en cours" : trainingStatus?.status === "completed" ? "Entraînement terminé" : trainingStatus?.status === "failed" ? "Échec de l'entraînement" : "Serveur d'entraînement"}</b></div>
+              <p>{trainingStatus?.message || "Connecte-toi au serveur Nova pour vérifier sa capacité d'entraînement."}</p>
+              <div className="training-progress"><span style={{ width: Math.max(0, Math.min(100, Number(trainingStatus?.progress) || 0)) + "%" }} /></div>
+              <small>{trainingStatus?.progress ?? 0}% · {trainingStatus?.cuda_available ? "GPU CUDA détecté" : "Aucun GPU CUDA détecté"} · {trainingStatus?.training_enabled ? "Entraînement activé côté serveur" : "Entraînement non configuré côté serveur"}</small>
+            </div>
+            <label className="field-label">Jeton administrateur</label>
+            <div className="training-token-wrap"><KeyRound size={15} /><input className="api-input" type="password" autoComplete="off" value={trainingToken} onChange={e => setTrainingToken(e.target.value)} placeholder="Jeton défini par l'administrateur du serveur" /></div>
+            <small className="field-help">Le jeton est gardé uniquement dans la session de ce navigateur. Ne le partage jamais.</small>
+            <label className="field-label">Jeu de données (.jsonl, 20 Mo maximum)</label>
+            <input id="training-dataset" className="training-file" type="file" accept=".jsonl,application/jsonl,application/x-ndjson" onChange={e => setTrainingFile(e.target.files?.[0] || null)} />
+            <small className="field-help">Chaque ligne doit contenir un objet avec un tableau "messages", incluant au moins un message user et un message assistant.</small>
+            <div className="training-options">
+              <div><label className="field-label">Époques</label><select value={trainingEpochs} onChange={e => setTrainingEpochs(Number(e.target.value))}><option value={1}>1</option><option value={2}>2</option><option value={3}>3</option><option value={4}>4</option><option value={5}>5</option></select></div>
+              <div><label className="field-label">Taux d'apprentissage</label><select value={trainingRate} onChange={e => setTrainingRate(e.target.value)}><option value="0.00001">0.00001</option><option value="0.00002">0.00002</option><option value="0.00005">0.00005</option><option value="0.0001">0.0001</option></select></div>
+            </div>
+            <button className="primary-action training-launch" onClick={launchTraining} disabled={!online || !trainingToken || !trainingFile || trainingBusy || trainingStatus?.status === "running"}>{trainingBusy ? <Loader2 size={15} className="spin" /> : <Play size={15} />} {trainingBusy ? "Lancement…" : "Lancer l'entraînement"}</button>
+            {trainingStatus?.status === "failed" && <p className="training-error">{trainingStatus.message}</p>}
+            <div className="privacy-card"><Cpu size={18} /><div><b>Configuration nécessaire</b><p>Le serveur doit avoir CUDA, les dépendances PyTorch/Transformers/PEFT et la variable NOVA_TRAINING_TOKEN. Un PC avec GPU AMD Radeon ne fournit pas CUDA : utilise un GPU NVIDIA, par exemple une session Colab T4.</p></div></div>
+          </div>}
           {settingsTab === "api" && <div className="settings-section"><h3>Connexion au moteur Nova</h3><div className="api-status"><span className={online ? "status-dot good" : "status-dot"} />{online ? (modelReady ? "API connectée · modèle chargé" : "API connectée · modèle pas encore chargé") : "API inaccessible"}</div><label className="field-label">Adresse de l'API</label><input className="api-input" value={apiUrl} onChange={e => setApiUrl(e.target.value)} placeholder="https://adresse-de-ton-api" /><small className="field-help">Ex. : adresse Cloudflare Tunnel ou serveur hébergé. L'adresse est enregistrée dans ce navigateur.</small><div className="privacy-card"><AlertCircle size={18} /><div><b>Fonctions dépendantes du serveur</b><p>La recherche web, la génération d'images, la voix, les fichiers et les outils externes ne sont pas activés par le backend actuel. Cette interface ne les présente pas comme disponibles.</p></div></div></div>}
         </div>
         <footer className="settings-footer"><span>Les préférences sont enregistrées automatiquement.</span><button className="primary-action" onClick={() => setSettings(false)}>Terminé</button></footer>
