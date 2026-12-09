@@ -66,7 +66,8 @@ def start_training(dataset_path: str, epochs: int, learning_rate: float) -> None
 def _run(dataset_path: str, epochs: int, learning_rate: float) -> None:
     try:
         import torch
-        from peft import LoraConfig, TaskType, get_peft_model
+        from peft import LoraConfig, TaskType, get_peft_model, prepare_model_for_kbit_training
+        from transformers import BitsAndBytesConfig
         from transformers import (
             AutoModelForCausalLM, AutoTokenizer, Trainer, TrainingArguments,
             TrainerCallback,
@@ -84,11 +85,21 @@ def _run(dataset_path: str, epochs: int, learning_rate: float) -> None:
         tokenizer = AutoTokenizer.from_pretrained(model_id)
         if tokenizer.pad_token is None:
             tokenizer.pad_token = tokenizer.eos_token
+        quantization = BitsAndBytesConfig(
+            load_in_4bit=True,
+            bnb_4bit_quant_type="nf4",
+            bnb_4bit_compute_dtype=torch.float16,
+            bnb_4bit_use_double_quant=True,
+        )
         model = AutoModelForCausalLM.from_pretrained(
-            model_id, torch_dtype=torch.float16, low_cpu_mem_usage=True
+            model_id, quantization_config=quantization,
+            device_map={"": 0}, torch_dtype=torch.float16,
+            low_cpu_mem_usage=True,
         )
         model.config.use_cache = False
-        model.gradient_checkpointing_enable()
+        model = prepare_model_for_kbit_training(
+            model, use_gradient_checkpointing=True
+        )
         model = get_peft_model(model, LoraConfig(
             task_type=TaskType.CAUSAL_LM, r=8, lora_alpha=16, lora_dropout=0.05,
             target_modules=["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"],
