@@ -130,3 +130,9 @@
 .theme-light .message-tools button{background:#f7f6ff;border-color:#e3e0f2;color:#625a86}
 .theme-light .welcome-foot{color:#85879a}
 .theme-light .toast{background:#fff;color:#30304a;border-color:#d5d0f7}
+
+
+.team-page-link{display:flex;align-items:center;gap:10px;margin-top:9px;padding:11px 13px;border:1px solid #343148;border-radius:10px;background:#171622;color:#c7c1df;text-decoration:none;font-size:12px;font-weight:600;transition:.2s}
+.team-page-link:hover{border-color:#7566c9;background:#211e35;color:#fff}
+.theme-light .team-page-link{background:#f7f7fc;border-color:#e3e3ef;color:#555873}
+.theme-light .team-page-link:hover{background:#efedff;border-color:#cfc7ff;color:#51439b}
