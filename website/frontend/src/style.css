@@ -136,3 +136,30 @@
 .team-page-link:hover{border-color:#7566c9;background:#211e35;color:#fff}
 .theme-light .team-page-link{background:#f7f7fc;border-color:#e3e3ef;color:#555873}
 .theme-light .team-page-link:hover{background:#efedff;border-color:#cfc7ff;color:#51439b}
+
+
+/* Entraînement LoRA depuis le tableau de bord */
+.training-status-card{padding:15px;background:#171622;border:1px solid #39354f;border-radius:12px;margin:12px 0 18px}
+.training-status-top{display:flex;align-items:center;gap:9px;color:#e8e3f5;font-size:12px}
+.training-status-card p{color:#aaa5bc;font-size:11px;line-height:1.55;margin:10px 0}
+.training-status-card>small{display:block;color:#928da7;font-size:10px;margin-top:8px}
+.training-progress{height:7px;background:#302d45;border-radius:99px;overflow:hidden}
+.training-progress span{display:block;height:100%;background:linear-gradient(90deg,#8975f5,#75a9ff);border-radius:99px;transition:width .3s}
+.training-pulse{animation:trainingPulse 1s infinite alternate}
+@keyframes trainingPulse{to{opacity:.35}}
+.training-token-wrap{display:flex;align-items:center;gap:9px;color:#a99df4}
+.training-token-wrap .api-input{flex:1;min-width:0}
+.training-file{width:100%;padding:12px;background:#191826;border:1px dashed #514879;border-radius:9px;color:#c9c4dc;font-size:11px}
+.training-options{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.training-options>div{min-width:0}
+.training-options select{width:100%;background:#1a1928;color:#eee;border:1px solid #39364e;border-radius:8px;padding:10px;font-size:11px}
+.training-launch{margin-top:18px;width:100%;min-height:42px}
+.training-launch:disabled{opacity:.45;cursor:not-allowed}
+.training-error{color:#ffabb2;background:#321f27;border:1px solid #75434b;border-radius:8px;padding:10px;font-size:11px;line-height:1.5}
+.spin{animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.theme-light .training-status-card{background:#f7f6ff;border-color:#e4e0ff}
+.theme-light .training-status-top{color:#34344e}
+.theme-light .training-status-card p,.theme-light .training-status-card>small{color:#70728a}
+.theme-light .training-progress{background:#e5e2f2}
+.theme-light .training-file,.theme-light .training-options select{background:#fafaff;border-color:#dfe0ed;color:#292a42}
