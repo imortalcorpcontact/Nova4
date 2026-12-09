@@ -135,8 +135,16 @@ def _run(dataset_path: str, epochs: int, learning_rate: float) -> None:
         trainer.train()
         model.save_pretrained(run_dir / "adapter")
         tokenizer.save_pretrained(run_dir / "adapter")
+        os.environ["NOVA_ADAPTER_PATH"] = str((run_dir / "adapter").resolve())
+        from .engine import engine
+        engine.unload()
         _set(status="completed", progress=100,
              message="Entraînement terminé. L'adaptateur LoRA a été enregistré.",
              finished_at=time.time(), output_dir=str(run_dir / "adapter"))
     except Exception as exc:
         _set(status="failed", message=str(exc), finished_at=time.time())
+    finally:
+        try:
+            Path(dataset_path).unlink(missing_ok=True)
+        except Exception:
+            pass
