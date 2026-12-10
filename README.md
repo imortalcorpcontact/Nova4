@@ -92,3 +92,15 @@ Pour activer les paiements, configure aussi `NOVA_STRIPE_SECRET_KEY`, `NOVA_STRI
 Sans ces variables Stripe, les comptes et la file prioritaire fonctionnent, mais les paiements restent désactivés et les comptes restent en Découverte. Le forfait n'est élevé qu'après réception d'un événement Stripe signé. Les prix affichés sur le site sont des propositions et doivent être validés avant commercialisation.
 
 La base SQLite doit être conservée sur un volume persistant. Pour plusieurs réplicas API, remplacer SQLite et la file en mémoire par une base et une file partagées (par exemple PostgreSQL + Redis) : la file actuelle est conçue pour un seul processus backend / un seul moteur GPU.
+
+
+## Entraînement local sur le PC de l'utilisateur
+
+Le panneau Paramètres → Entraînement contacte le compagnon local `app/backend/nova_local_training.py`, jamais le worker d'entraînement du serveur distant. Depuis la racine du dépôt, installe les dépendances puis lance sur le PC concerné :
+
+```powershell
+python -m pip install -r app/backend/requirements.txt
+python -m uvicorn nova_local_training:app --app-dir app/backend --host 127.0.0.1 --port 8765
+```
+
+Le navigateur transmet les exemples uniquement à `http://127.0.0.1:8765`. Le compagnon exige un GPU NVIDIA CUDA compatible et écrit l'adaptateur sous `%USERPROFILE%\\.nova4\\adapters`. Sur un PC sans CUDA (notamment une configuration AMD Radeon intégrée), l'entraînement QLoRA échoue localement : aucune donnée n'est redirigée vers le serveur. Le consentement doit être donné dans Paramètres → Données puis confirmé une seconde fois au démarrage. Il peut être retiré à tout moment. L'adaptateur est personnel et n'altère pas le modèle partagé ; son activation dans le client d'inférence nécessite une intégration distincte.
