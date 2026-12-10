@@ -67,3 +67,28 @@ $env:NOVA_DEVICE = "cuda"
 Installe aussi les dépendances actualisées avec `pip install -r app/backend/requirements.txt`, puis redémarre l'API. Le panneau affiche si le serveur a un GPU CUDA et si l'entraînement est activé. Le jeton est transmis dans l'en-tête Authorization et conservé uniquement dans la session du navigateur. Ne le mets jamais dans le code frontend ni dans Git.
 
 Les adaptateurs entraînés sont sauvegardés dans `NOVA_TRAINING_OUTPUT` et le nouvel adaptateur est sélectionné automatiquement pour les prochaines réponses après la fin du fine-tuning. Pendant l'entraînement, les requêtes de chat sont temporairement suspendues. Prévois un volume persistant et sauvegarde les adaptateurs importants.
+
+
+## Comptes, forfaits et priorité des requêtes
+
+Le backend propose désormais :
+- inscription et connexion par e-mail/mot de passe ;
+- mots de passe hachés avec scrypt et sessions signées ;
+- stockage SQLite persistant (monter un volume pour conserver les comptes) ;
+- quotas quotidiens côté serveur : Découverte 30, Plus 300, Studio 1 000 requêtes (valeurs initiales à ajuster) ;
+- file d'inférence unique pour le GPU : Studio est prioritaire sur Plus, puis Découverte. Les demandes déjà en cours ne sont pas interrompues ; la priorité s'applique aux requêtes en attente ;
+- intégration Stripe Checkout facultative et webhook de confirmation d'abonnement.
+
+### Configuration indispensable
+
+Génère un secret aléatoire d'au moins 32 caractères et configure-le uniquement sur le serveur :
+```bash
+export NOVA_AUTH_SECRET="un-secret-aleatoire-long-et-unique"
+export NOVA_ACCOUNTS_DB="/data/nova_accounts.sqlite3"
+export NOVA_PUBLIC_URL="https://imortalcorpcontact.github.io/Nova4"
+```
+Pour activer les paiements, configure aussi `NOVA_STRIPE_SECRET_KEY`, `NOVA_STRIPE_WEBHOOK_SECRET`, `NOVA_STRIPE_PRICE_PLUS` et `NOVA_STRIPE_PRICE_STUDIO`. Crée un webhook Stripe pointant vers `/api/billing/webhook` et abonne-le à `checkout.session.completed`. Les identifiants Stripe ne doivent jamais être placés dans le frontend ou dans GitHub.
+
+Sans ces variables Stripe, les comptes et la file prioritaire fonctionnent, mais les paiements restent désactivés et les comptes restent en Découverte. Le forfait n'est élevé qu'après réception d'un événement Stripe signé. Les prix affichés sur le site sont des propositions et doivent être validés avant commercialisation.
+
+La base SQLite doit être conservée sur un volume persistant. Pour plusieurs réplicas API, remplacer SQLite et la file en mémoire par une base et une file partagées (par exemple PostgreSQL + Redis) : la file actuelle est conçue pour un seul processus backend / un seul moteur GPU.
