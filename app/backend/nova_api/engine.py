@@ -108,11 +108,24 @@ class NovaEngine:
                 model = AutoModelForCausalLM.from_pretrained(
                     model_id, torch_dtype=dtype, low_cpu_mem_usage=True
                 )
+                # Adapter selection order:
+                # 1) Explicit NOVA_ADAPTER_PATH, 2) newest personal local adapter,
+                # 3) bundled scientific-correction fallback.
+                configured_adapter = os.getenv("NOVA_ADAPTER_PATH", "").strip()
+                local_adapters = Path.home() / ".nova4" / "adapters"
                 default_adapter = (
                     Path(__file__).resolve().parents[3] / "checkpoints"
                     / "scientific_correction_v2" / "checkpoint-20"
                 )
-                adapter = Path(os.getenv("NOVA_ADAPTER_PATH", str(default_adapter)))
+                if configured_adapter:
+                    adapter = Path(configured_adapter).expanduser()
+                else:
+                    candidates = [
+                        item for item in local_adapters.iterdir()
+                        if item.is_dir() and (item / "adapter_config.json").is_file()
+                        and (item / "adapter_model.safetensors").is_file()
+                    ] if local_adapters.is_dir() else []
+                    adapter = max(candidates, key=lambda item: item.stat().st_mtime) if candidates else default_adapter
                 if adapter.is_dir() and (adapter / "adapter_config.json").exists():
                     from peft import PeftModel
                     model = PeftModel.from_pretrained(model, str(adapter))
