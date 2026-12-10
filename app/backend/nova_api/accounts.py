@@ -111,6 +111,12 @@ def consume_quota(user: dict):
         conn.execute("UPDATE usage SET requests=requests+1 WHERE user_id=? AND day=?", (user["id"],day))
         return True, row["requests"]+1, plan["daily_limit"]
 
+def set_plan(user_id: str, plan: str):
+    if plan not in PLANS:
+        raise ValueError("Forfait inconnu.")
+    with _db() as conn:
+        conn.execute("UPDATE users SET plan=? WHERE id=?", (plan, user_id))
+
 def account_snapshot(user: dict):
     plan = PLANS.get(user["plan"], PLANS["decouverte"])
     day = time.strftime("%Y-%m-%d", time.gmtime())
