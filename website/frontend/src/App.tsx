@@ -171,7 +171,7 @@ export default function App() {
     try {
       const requestMessages = [...contextMessages(chat.id), ...next].slice(-24);
       const response = await fetch(apiUrl.replace(/\/$/, "") + "/api/chat", {
-        method: "POST", signal: abort.signal, headers: { "Content-Type": "application/json" },
+        method: "POST", signal: abort.signal, headers: { "Content-Type": "application/json", ...(localStorage.getItem("nova4_auth_token") ? { Authorization: "Bearer " + localStorage.getItem("nova4_auth_token") } : {}) },
         body: JSON.stringify({ messages: requestMessages, max_new_tokens: prefs.maxTokens, temperature: prefs.temperature, top_p: 0.9, instructions: prefs.instructions })
       });
       const data = await response.json().catch(() => ({}));
