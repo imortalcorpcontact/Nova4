@@ -18,7 +18,9 @@ def snapshot():
 def worker(rows,epochs,lr):
     try:
         import torch
-        if not torch.cuda.is_available():raise RuntimeError("Aucun GPU NVIDIA CUDA détecté. QLoRA local nécessite CUDA. Aucun transfert vers un serveur n'a été effectué.")
+        cuda = torch.cuda.is_available()
+        device_label = torch.cuda.get_device_name(0) if cuda else "CPU"
+        with _lock: _state.update(message=f"Matériel local détecté : {device_label}", progress=1)
         from transformers import AutoTokenizer,AutoModelForCausalLM,BitsAndBytesConfig,Trainer,TrainingArguments,TrainerCallback
         from peft import LoraConfig,TaskType,get_peft_model,prepare_model_for_kbit_training
         model_id=os.getenv("NOVA_MODEL_ID","Qwen/Qwen2.5-1.5B-Instruct")
@@ -26,9 +28,14 @@ def worker(rows,epochs,lr):
         with _lock:_state.update(message="Chargement du modèle de base local…",progress=2)
         tok=AutoTokenizer.from_pretrained(model_id)
         if tok.pad_token is None:tok.pad_token=tok.eos_token
-        quant=BitsAndBytesConfig(load_in_4bit=True,bnb_4bit_quant_type="nf4",bnb_4bit_compute_dtype=torch.float16,bnb_4bit_use_double_quant=True)
-        model=AutoModelForCausalLM.from_pretrained(model_id,quantization_config=quant,device_map="auto")
-        model.config.use_cache=False;model=prepare_model_for_kbit_training(model,use_gradient_checkpointing=True)
+        if cuda:
+            quant=BitsAndBytesConfig(load_in_4bit=True,bnb_4bit_quant_type="nf4",bnb_4bit_compute_dtype=torch.float16,bnb_4bit_use_double_quant=True)
+            model=AutoModelForCausalLM.from_pretrained(model_id,quantization_config=quant,device_map="auto")
+            model=prepare_model_for_kbit_training(model,use_gradient_checkpointing=True)
+        else:
+            model=AutoModelForCausalLM.from_pretrained(model_id,torch_dtype=torch.float32,low_cpu_mem_usage=True)
+            model.gradient_checkpointing_enable()
+        model.config.use_cache=False
         model=get_peft_model(model,LoraConfig(task_type=TaskType.CAUSAL_LM,r=8,lora_alpha=16,lora_dropout=.05,target_modules=["q_proj","k_proj","v_proj","o_proj","gate_proj","up_proj","down_proj"]))
         encoded=[]
         for row in rows:
@@ -48,7 +55,7 @@ def worker(rows,epochs,lr):
         class Progress(TrainerCallback):
             def on_step_end(self,args,state,control,**kwargs):
                 with _lock:_state.update(progress=min(98,int(state.global_step/max(1,state.max_steps)*100)),message=f"Entraînement local · {state.global_step}/{state.max_steps}")
-        args=TrainingArguments(output_dir=str(output/"tmp"),num_train_epochs=epochs,per_device_train_batch_size=1,gradient_accumulation_steps=4,learning_rate=lr,fp16=True,logging_steps=1,save_strategy="no",report_to="none",remove_unused_columns=False,gradient_checkpointing=True)
+        args=TrainingArguments(output_dir=str(output/"tmp"),num_train_epochs=epochs,per_device_train_batch_size=1,gradient_accumulation_steps=8,learning_rate=lr,fp16=cuda,use_cpu=not cuda,logging_steps=1,save_strategy="no",report_to="none",remove_unused_columns=False,gradient_checkpointing=True)
         Trainer(model=model,args=args,train_dataset=Dataset(),data_collator=Collator(),callbacks=[Progress()]).train()
         model.save_pretrained(output);tok.save_pretrained(output)
         with _lock:_state.update(status="completed",progress=100,message=f"Adaptateur personnel enregistré localement : {output}",finished_at=time.time())
@@ -60,7 +67,7 @@ def health():
         import torch
         cuda=torch.cuda.is_available();gpu=torch.cuda.get_device_name(0) if cuda else None
     except Exception:cuda=False;gpu=None
-    return {"status":"ok","local_only":True,"cuda_available":cuda,"gpu":gpu,"training":snapshot()}
+    return {"status":"ok","local_only":True,"cuda_available":cuda,"gpu":gpu,"device":"cuda" if cuda else "cpu","training":snapshot()}
 @app.get("/status")
 def status():return snapshot()
 @app.post("/train")
