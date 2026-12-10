@@ -274,7 +274,7 @@ export default function App() {
             <div className="privacy-card"><ShieldCheck size={20} /><div><b>Consentement explicite requis</b><p>{prefs.trainingConsent ? "Autorisation accordée sur cet appareil. Tu peux la retirer dans l'onglet Données." : "Aucune conversation ne sera utilisée tant que tu n'auras pas donné ton accord dans l'onglet Données."}</p></div></div>
             <div className="training-status-card">
               <div className="training-status-top"><span className="status-dot" /><b>Compagnon local Nova</b></div>
-              <p>Le compagnon doit être lancé sur l'ordinateur qui effectuera le calcul. Il utilise le GPU NVIDIA CUDA s'il est disponible. Un GPU AMD ou un PC sans GPU compatible ne peut pas exécuter ce mode QLoRA 4-bit.</p>
+              <p>Le compagnon doit être lancé sur l'ordinateur qui effectuera le calcul. Il utilise le GPU NVIDIA CUDA s'il est disponible ; sinon, il peut entraîner sur le processeur (CPU), mais ce sera nettement plus lent. Sur ton PC AMD Vega 11, le mode CPU sera utilisé.</p>
               <div className="training-progress"><span style={{width:"0%"}} /></div>
               <small>Adresse locale : http://127.0.0.1:8765 · Les données ne doivent jamais quitter cet appareil.</small>
             </div>
