@@ -41,16 +41,28 @@ def worker(rows,epochs,lr):
         for row in rows:
             messages=row.get("messages",[])
             if not isinstance(messages,list) or not any(m.get("role")=="user" for m in messages) or not any(m.get("role")=="assistant" for m in messages):continue
-            ids=tok.apply_chat_template(messages,tokenize=True,add_generation_prompt=False,truncation=True,max_length=1024)
-            if len(ids)>2:encoded.append(torch.tensor(ids,dtype=torch.long))
-        if len(encoded)<2:raise RuntimeError("Moins de deux exemples valides.")
+            user_messages=[m for m in messages if m.get("role")=="user"]
+            assistant_messages=[m for m in messages if m.get("role")=="assistant"]
+            if not user_messages or not assistant_messages:continue
+            prompt_messages=[m for m in messages if m.get("role")!="assistant"]
+            prompt_ids=tok.apply_chat_template(prompt_messages,tokenize=True,add_generation_prompt=True,truncation=True,max_length=1024)
+            full_ids=tok.apply_chat_template(messages,tokenize=True,add_generation_prompt=False,truncation=True,max_length=1024)
+            prefix_len=0
+            for left,right in zip(prompt_ids,full_ids):
+                if left!=right:break
+                prefix_len+=1
+            if len(full_ids)-prefix_len>1:
+                labels=list(full_ids)
+                labels[:prefix_len]=[-100]*prefix_len
+                encoded.append((torch.tensor(full_ids,dtype=torch.long),torch.tensor(labels,dtype=torch.long)))
+        if len(encoded)<2:raise RuntimeError("Moins de deux exemples valides après filtrage.")
         class Dataset(torch.utils.data.Dataset):
             def __len__(self):return len(encoded)
-            def __getitem__(self,i):return {"input_ids":encoded[i]}
+            def __getitem__(self,i):return {"input_ids":encoded[i][0],"labels":encoded[i][1]}
         class Collator:
             def __call__(self,features):
                 batch=torch.nn.utils.rnn.pad_sequence([x["input_ids"] for x in features],batch_first=True,padding_value=tok.pad_token_id)
-                labels=batch.clone();labels[batch==tok.pad_token_id]=-100
+                labels=torch.nn.utils.rnn.pad_sequence([x["labels"] for x in features],batch_first=True,padding_value=-100)
                 return {"input_ids":batch,"attention_mask":(batch!=tok.pad_token_id).long(),"labels":labels}
         class Progress(TrainerCallback):
             def on_step_end(self,args,state,control,**kwargs):
