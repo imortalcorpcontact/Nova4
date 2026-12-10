@@ -81,3 +81,43 @@ def test_wikipedia_training_starts_with_server_generated_dataset(monkeypatch, tm
     assert response.status_code == 200
     assert response.json()["examples"] == 7
     assert response.json()["source"] == "Wikipedia"
+
+
+def test_account_registration_login_and_daily_quota(monkeypatch, tmp_path):
+    from nova_api import accounts
+    monkeypatch.setenv("NOVA_AUTH_SECRET", "test-secret-with-at-least-32-characters")
+    monkeypatch.setattr(accounts, "DB_PATH", tmp_path / "accounts.sqlite3")
+    created = accounts.register("test@example.com", "Nova Test", "correct-horse-battery")
+    assert created["user"]["plan"] == "decouverte"
+    user = accounts.user_from_token(created["token"])
+    assert user["email"] == "test@example.com"
+    assert accounts.consume_quota(user) == (True, 1, 30)
+    logged_in = accounts.login("test@example.com", "correct-horse-battery")
+    assert accounts.user_from_token(logged_in["token"])["id"] == user["id"]
+
+
+def test_account_rejects_duplicate_email_and_weak_password(monkeypatch, tmp_path):
+    from nova_api import accounts
+    monkeypatch.setenv("NOVA_AUTH_SECRET", "test-secret-with-at-least-32-characters")
+    monkeypatch.setattr(accounts, "DB_PATH", tmp_path / "accounts.sqlite3")
+    accounts.register("test@example.com", "Nova Test", "correct-horse-battery")
+    import pytest
+    with pytest.raises(ValueError):
+        accounts.register("test@example.com", "Other User", "correct-horse-battery")
+    with pytest.raises(ValueError):
+        accounts.register("other@example.com", "Other User", "weak")
+
+
+def test_plan_entitlement_controls_priority(monkeypatch, tmp_path):
+    from nova_api import accounts
+    monkeypatch.setenv("NOVA_AUTH_SECRET", "test-secret-with-at-least-32-characters")
+    monkeypatch.setattr(accounts, "DB_PATH", tmp_path / "accounts.sqlite3")
+    created = accounts.register("priority@example.com", "Priority User", "correct-horse-battery")
+    user = accounts.user_from_token(created["token"])
+    assert accounts.PLANS[user["plan"]]["priority"] == 2
+    accounts.set_plan(user["id"], "plus")
+    user = accounts.user_from_token(created["token"])
+    assert accounts.PLANS[user["plan"]]["priority"] == 1
+    accounts.set_plan(user["id"], "studio")
+    user = accounts.user_from_token(created["token"])
+    assert accounts.PLANS[user["plan"]]["priority"] == 0
