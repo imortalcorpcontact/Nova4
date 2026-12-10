@@ -87,7 +87,7 @@ export NOVA_AUTH_SECRET="un-secret-aleatoire-long-et-unique"
 export NOVA_ACCOUNTS_DB="/data/nova_accounts.sqlite3"
 export NOVA_PUBLIC_URL="https://imortalcorpcontact.github.io/Nova4"
 ```
-Pour activer les paiements, configure aussi `NOVA_STRIPE_SECRET_KEY`, `NOVA_STRIPE_WEBHOOK_SECRET`, `NOVA_STRIPE_PRICE_PLUS` et `NOVA_STRIPE_PRICE_STUDIO`. Crée un webhook Stripe pointant vers `/api/billing/webhook` et abonne-le à `checkout.session.completed`. Les identifiants Stripe ne doivent jamais être placés dans le frontend ou dans GitHub.
+Pour activer les paiements, configure aussi `NOVA_STRIPE_SECRET_KEY`, `NOVA_STRIPE_WEBHOOK_SECRET`, `NOVA_STRIPE_PRICE_PLUS` et `NOVA_STRIPE_PRICE_STUDIO`. Crée un webhook Stripe pointant vers `/api/billing/webhook` et abonne-le à `checkout.session.completed` et `customer.subscription.deleted`. Les identifiants Stripe ne doivent jamais être placés dans le frontend ou dans GitHub.
 
 Sans ces variables Stripe, les comptes et la file prioritaire fonctionnent, mais les paiements restent désactivés et les comptes restent en Découverte. Le forfait n'est élevé qu'après réception d'un événement Stripe signé. Les prix affichés sur le site sont des propositions et doivent être validés avant commercialisation.
 
