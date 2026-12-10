@@ -130,7 +130,7 @@ def billing_checkout(payload: dict, authorization: str | None = Header(default=N
             data={"mode":"subscription","line_items[0][price]":price_id,"line_items[0][quantity]":"1",
                   "success_url":os.getenv("NOVA_PUBLIC_URL","https://imortalcorpcontact.github.io/Nova4")+"/compte.html?payment=success",
                   "cancel_url":os.getenv("NOVA_PUBLIC_URL","https://imortalcorpcontact.github.io/Nova4")+"/offres.html?payment=cancelled",
-                  "client_reference_id":user["id"],"metadata[user_id]":user["id"],"metadata[plan]":plan},
+                  "client_reference_id":user["id"],"metadata[user_id]":user["id"],"metadata[plan]":plan,\n                  "subscription_data[metadata][user_id]":user["id"],"subscription_data[metadata][plan]":plan},
             timeout=20)
         response.raise_for_status()
         return {"checkout_url":response.json()["url"]}
@@ -151,13 +151,17 @@ async def stripe_webhook(request: Request, stripe_signature: str | None = Header
         if abs(int(datetime.now(timezone.utc).timestamp()) - int(timestamp)) > 300 or not __import__("hmac").compare_digest(expected, parts["v1"]):
             raise ValueError("signature")
         event = __import__("json").loads(raw)
-        if event.get("type") == "checkout.session.completed":
-            obj = event["data"]["object"]
-            if obj.get("mode") == "subscription" and obj.get("payment_status") == "paid":
-                metadata = obj.get("metadata") or {}
-                plan, user_id = metadata.get("plan"), metadata.get("user_id")
-                if plan in {"plus","studio"} and user_id:
-                    accounts.set_plan(user_id, plan)
+        event_type = event.get("type")
+        obj = event["data"]["object"]
+        metadata = obj.get("metadata") or {}
+        if event_type == "checkout.session.completed" and obj.get("mode") == "subscription" and obj.get("payment_status") == "paid":
+            plan, user_id = metadata.get("plan"), metadata.get("user_id")
+            if plan in {"plus","studio"} and user_id:
+                accounts.set_plan(user_id, plan)
+        elif event_type == "customer.subscription.deleted":
+            user_id = metadata.get("user_id")
+            if user_id:
+                accounts.set_plan(user_id, "decouverte")
         return {"received":True}
     except Exception as exc:
         raise HTTPException(status_code=400, detail="Signature ou événement Stripe invalide.") from exc
