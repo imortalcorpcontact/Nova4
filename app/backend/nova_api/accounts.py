@@ -1,6 +1,7 @@
 """SQLite accounts, password hashing and signed session tokens for Nova4."""
 from __future__ import annotations
 import base64, hashlib, hmac, json, os, secrets, sqlite3, time
+from contextlib import contextmanager
 from pathlib import Path
 
 DB_PATH = Path(os.getenv("NOVA_ACCOUNTS_DB", "./data/nova_accounts.sqlite3"))
@@ -10,6 +11,7 @@ PLANS = {
     "studio": {"label": "Nova Studio", "daily_limit": 1000, "priority": 0},
 }
 
+@contextmanager
 def _db():
     DB_PATH.parent.mkdir(parents=True, exist_ok=True)
     conn = sqlite3.connect(DB_PATH, timeout=15)
@@ -24,8 +26,11 @@ def _db():
         user_id TEXT NOT NULL, day TEXT NOT NULL, requests INTEGER NOT NULL DEFAULT 0,
         PRIMARY KEY(user_id, day), FOREIGN KEY(user_id) REFERENCES users(id)
     )""")
-    conn.commit()
-    return conn
+    try:
+        yield conn
+        conn.commit()
+    finally:
+        conn.close()
 
 def _b64(data: bytes) -> str:
     return base64.urlsafe_b64encode(data).rstrip(b"=").decode()
