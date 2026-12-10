@@ -130,7 +130,8 @@ def billing_checkout(payload: dict, authorization: str | None = Header(default=N
             data={"mode":"subscription","line_items[0][price]":price_id,"line_items[0][quantity]":"1",
                   "success_url":os.getenv("NOVA_PUBLIC_URL","https://imortalcorpcontact.github.io/Nova4")+"/compte.html?payment=success",
                   "cancel_url":os.getenv("NOVA_PUBLIC_URL","https://imortalcorpcontact.github.io/Nova4")+"/offres.html?payment=cancelled",
-                  "client_reference_id":user["id"],"metadata[user_id]":user["id"],"metadata[plan]":plan,\n                  "subscription_data[metadata][user_id]":user["id"],"subscription_data[metadata][plan]":plan},
+                  "client_reference_id":user["id"],"metadata[user_id]":user["id"],"metadata[plan]":plan,
+                  "subscription_data[metadata][user_id]":user["id"],"subscription_data[metadata][plan]":plan},
             timeout=20)
         response.raise_for_status()
         return {"checkout_url":response.json()["url"]}
