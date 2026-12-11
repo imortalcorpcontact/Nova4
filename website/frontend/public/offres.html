@@ -1,9 +1,460 @@
 <!doctype html>
-<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090912"><title>Forfaits Nova — Nova4</title><style>
-:root{color-scheme:dark;--bg:#090912;--panel:#141321;--line:#302b48;--muted:#a29bb8;--text:#f5f2ff;--violet:#9b88ff;--mint:#78e0bb}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -10%,#302454 0,transparent 48%),var(--bg);color:var(--text);font:15px/1.6 Inter,system-ui,sans-serif}a{color:inherit;text-decoration:none}.wrap{max-width:1120px;margin:auto;padding:28px 22px 80px}.nav{display:flex;justify-content:space-between;align-items:center;margin-bottom:65px}.brand{font-weight:850;font-size:20px;letter-spacing:-.6px}.brand span{color:var(--violet)}.navlinks{display:flex;gap:18px;color:var(--muted);font-size:13px}.hero{text-align:center;max-width:760px;margin:0 auto 42px}.eyebrow{color:var(--mint);font-size:11px;letter-spacing:2px;font-weight:800}.hero h1{font-size:clamp(38px,6vw,64px);line-height:1.04;letter-spacing:-2.5px;margin:15px 0}.hero h1 span{color:var(--violet)}.hero p{color:var(--muted);max-width:620px;margin:0 auto}.billing{display:flex;justify-content:center;align-items:center;gap:12px;margin:30px 0 34px;color:var(--muted);font-size:13px}.billing button{border:1px solid var(--line);border-radius:30px;background:#1a1729;padding:7px 13px;color:white;cursor:pointer}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.plan{background:linear-gradient(160deg,#19172a,#11111b);border:1px solid var(--line);border-radius:19px;padding:24px;position:relative;display:flex;flex-direction:column;min-height:440px}.plan.featured{border-color:#8571ef;box-shadow:0 0 45px #7861ed20}.tag{position:absolute;right:17px;top:17px;background:#332a58;color:#d9ceff;border-radius:20px;padding:4px 9px;font-size:10px;font-weight:800}.plan h2{margin:0;font-size:20px}.desc{color:var(--muted);font-size:12px;min-height:40px}.price{font-size:40px;font-weight:850;letter-spacing:-2px;margin:17px 0 0}.price small{font-size:12px;color:var(--muted);font-weight:500;letter-spacing:0}.note{font-size:10px;color:var(--muted);min-height:20px}.features{list-style:none;padding:17px 0;margin:12px 0;border-top:1px solid var(--line);flex:1}.features li{padding:6px 0;color:#d9d4e8;font-size:12px}.features li:before{content:'✓';color:var(--mint);margin-right:9px;font-weight:900}.cta{display:block;text-align:center;padding:12px;border-radius:10px;background:#28233d;border:1px solid #494064;font-weight:750;font-size:12px}.featured .cta{background:linear-gradient(110deg,#8f7af3,#6654c9);border:0}.fine{color:var(--muted);font-size:11px;text-align:center;margin:24px auto;max-width:760px}.compare{margin:55px 0}.compare h2{text-align:center;font-size:25px}.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:14px}table{width:100%;border-collapse:collapse;min-width:620px}th,td{text-align:center;padding:13px;border-bottom:1px solid var(--line);font-size:12px}th:first-child,td:first-child{text-align:left;color:#c5bfd8}th{color:var(--violet);background:#171526}.faq{max-width:760px;margin:50px auto}.faq h2{text-align:center}.faq details{border-bottom:1px solid var(--line);padding:15px 2px}.faq summary{cursor:pointer;font-weight:700;font-size:13px}.faq p{color:var(--muted);font-size:12px}.footer{text-align:center;color:#777188;font-size:11px;margin-top:55px}@media(max-width:800px){.grid{grid-template-columns:1fr}.plan{min-height:0}.nav{margin-bottom:45px}.navlinks{gap:10px;font-size:11px}.hero h1{letter-spacing:-1.5px}}
-</style></head><body><main class="wrap"><nav class="nav"><a class="brand" href="./index.html">✦ NOVA<span>4</span></a><div class="navlinks"><a href="./index.html">Accueil</a><a href="./compte.html">Mon compte</a><a href="./equipe.html">L'équipe</a></div></nav><header class="hero"><div class="eyebrow">LES OFFRES NOVA</div><h1>Une IA. <span>Votre rythme.</span></h1><p>Commencez gratuitement, puis choisissez la puissance et les outils dont vous avez besoin. Les tarifs ci-dessous sont une proposition de lancement, à valider avant toute commercialisation.</p></header><div class="billing"><span>Mensuel</span><button id="period" aria-pressed="false">Passer à l'annuel −2 mois</button><span>Annuel</span></div><section class="grid">
-<article class="plan"><h2>Découverte</h2><p class="desc">Pour découvrir Nova et discuter au quotidien.</p><div class="price" data-month="0" data-year="0">0€ <small>/ mois</small></div><div class="note">Gratuit, sans carte bancaire</div><ul class="features"><li>30 messages par jour</li><li>Historique sur cet appareil</li><li>Modèle Nova standard</li><li>3 conversations épinglées</li><li>Support communautaire</li></ul><a class="cta" href="./compte.html?plan=decouverte">Commencer gratuitement</a></article>
-<article class="plan featured"><span class="tag">POPULAIRE</span><h2>Nova Plus</h2><p class="desc">Pour travailler, apprendre et créer plus librement.</p><div class="price" data-month="5.99" data-year="59.90">5,99€ <small>/ mois</small></div><div class="note">Prix indicatif — facturation à mettre en place</div><ul class="features"><li>Jusqu'à 300 messages par jour</li><li>Historique étendu et export</li><li>Réponses plus longues</li><li>Outils de rédaction et code</li><li>Priorité renforcée dans la file Nova</li></ul><a class="cta" href="./compte.html?plan=plus">Choisir Plus</a></article>
-<article class="plan"><h2>Nova Studio</h2><p class="desc">Pour les créateurs et utilisateurs intensifs.</p><div class="price" data-month="12.99" data-year="129.90">12,99€ <small>/ mois</small></div><div class="note">Prix indicatif — facturation à mettre en place</div><ul class="features"><li>Jusqu'à 1 000 messages par jour</li><li>Espaces de travail multiples</li><li>Outils avancés et projets</li><li>Exports et gestion de données</li><li>Priorité maximale dans la file Nova</li><li>Priorité support (à organiser)</li></ul><a class="cta" href="./compte.html?plan=studio">Choisir Studio</a></article></section><p class="fine">La priorité concerne les requêtes en attente : Studio passe avant Plus, puis Découverte. Une génération déjà démarrée n’est jamais interrompue. Les paiements nécessitent la configuration Stripe du serveur. Tarifs proposés, à valider avant commercialisation.</p>
-<section class="compare"><h2>Comparer les forfaits</h2><div class="tablewrap"><table><thead><tr><th>Fonctionnalité</th><th>Découverte</th><th>Plus</th><th>Studio</th></tr></thead><tbody><tr><td>Chat Nova</td><td>✓</td><td>✓</td><td>✓</td></tr><tr><td>Quota quotidien proposé</td><td>30</td><td>300</td><td>1 000</td></tr><tr><td>Historique et export</td><td>Basique</td><td>Étendu</td><td>Étendu</td></tr><tr><td>Espaces de travail</td><td>1</td><td>3</td><td>Illimités*</td></tr><tr><td>Outils avancés</td><td>—</td><td>✓</td><td>✓</td></tr><tr><td>Priorité dans la file d’attente</td><td>Standard</td><td>Renforcée</td><td>Maximale</td></tr><tr><td>Support prioritaire</td><td>—</td><td>—</td><td>À organiser</td></tr></tbody></table></div><p class="fine">* Sous réserve de capacités techniques et de conditions d'utilisation à définir.</p></section>
-<section class="faq"><h2>Questions fréquentes</h2><details><summary>Puis-je changer de forfait ?</summary><p>Le parcours de changement est prévu dans l'espace personnel. Il sera activé avec le système de comptes et de facturation.</p></details><details><summary>Mes conversations sont-elles synchronisées ?</summary><p>Actuellement, l'application conserve l'historique dans le navigateur. La synchronisation multi-appareils nécessitera un compte serveur.</p></details><details><summary>Les paiements sont-ils déjà actifs ?</summary><p>Non. Cette page présente les offres envisagées. Il faudra connecter un prestataire de paiement, configurer les produits et sécuriser les webhooks avant de vendre un abonnement.</p></details></section><footer class="footer">Nova4 · Imortal Corp · Offres proposées, non contractuelles</footer></main><script>let annual=false;document.getElementById('period').addEventListener('click',()=>{annual=!annual;document.getElementById('period').setAttribute('aria-pressed',String(annual));document.querySelectorAll('.price').forEach(el=>{const n=Number(el.dataset[annual?'year':'month']);el.innerHTML=n.toLocaleString('fr-FR',{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2})+'€ <small>/ mois'+(annual?' en moyenne, facturé à l’année':'')+'</small>'})});</script></body></html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#090912" />
+    <title>Forfaits Nova — Nova4</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #090912;
+        --panel: #141321;
+        --line: #302b48;
+        --muted: #a29bb8;
+        --text: #f5f2ff;
+        --violet: #9b88ff;
+        --mint: #78e0bb;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: radial-gradient(ellipse at 50% -10%, #302454 0, transparent 48%), var(--bg);
+        color: var(--text);
+        font:
+          15px/1.6 Inter,
+          system-ui,
+          sans-serif;
+      }
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+      .wrap {
+        max-width: 1120px;
+        margin: auto;
+        padding: 28px 22px 80px;
+      }
+      .nav {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 65px;
+      }
+      .brand {
+        font-weight: 850;
+        font-size: 20px;
+        letter-spacing: -0.6px;
+      }
+      .brand span {
+        color: var(--violet);
+      }
+      .navlinks {
+        display: flex;
+        gap: 18px;
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .hero {
+        text-align: center;
+        max-width: 760px;
+        margin: 0 auto 42px;
+      }
+      .eyebrow {
+        color: var(--mint);
+        font-size: 11px;
+        letter-spacing: 2px;
+        font-weight: 800;
+      }
+      .hero h1 {
+        font-size: clamp(38px, 6vw, 64px);
+        line-height: 1.04;
+        letter-spacing: -2.5px;
+        margin: 15px 0;
+      }
+      .hero h1 span {
+        color: var(--violet);
+      }
+      .hero p {
+        color: var(--muted);
+        max-width: 620px;
+        margin: 0 auto;
+      }
+      .billing {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 12px;
+        margin: 30px 0 34px;
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .billing button {
+        border: 1px solid var(--line);
+        border-radius: 30px;
+        background: #1a1729;
+        padding: 7px 13px;
+        color: white;
+        cursor: pointer;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px;
+      }
+      .plan {
+        background: linear-gradient(160deg, #19172a, #11111b);
+        border: 1px solid var(--line);
+        border-radius: 19px;
+        padding: 24px;
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        min-height: 440px;
+      }
+      .plan.featured {
+        border-color: #8571ef;
+        box-shadow: 0 0 45px #7861ed20;
+      }
+      .tag {
+        position: absolute;
+        right: 17px;
+        top: 17px;
+        background: #332a58;
+        color: #d9ceff;
+        border-radius: 20px;
+        padding: 4px 9px;
+        font-size: 10px;
+        font-weight: 800;
+      }
+      .plan h2 {
+        margin: 0;
+        font-size: 20px;
+      }
+      .desc {
+        color: var(--muted);
+        font-size: 12px;
+        min-height: 40px;
+      }
+      .price {
+        font-size: 40px;
+        font-weight: 850;
+        letter-spacing: -2px;
+        margin: 17px 0 0;
+      }
+      .price small {
+        font-size: 12px;
+        color: var(--muted);
+        font-weight: 500;
+        letter-spacing: 0;
+      }
+      .note {
+        font-size: 10px;
+        color: var(--muted);
+        min-height: 20px;
+      }
+      .features {
+        list-style: none;
+        padding: 17px 0;
+        margin: 12px 0;
+        border-top: 1px solid var(--line);
+        flex: 1;
+      }
+      .features li {
+        padding: 6px 0;
+        color: #d9d4e8;
+        font-size: 12px;
+      }
+      .features li:before {
+        content: '✓';
+        color: var(--mint);
+        margin-right: 9px;
+        font-weight: 900;
+      }
+      .cta {
+        display: block;
+        text-align: center;
+        padding: 12px;
+        border-radius: 10px;
+        background: #28233d;
+        border: 1px solid #494064;
+        font-weight: 750;
+        font-size: 12px;
+      }
+      .featured .cta {
+        background: linear-gradient(110deg, #8f7af3, #6654c9);
+        border: 0;
+      }
+      .fine {
+        color: var(--muted);
+        font-size: 11px;
+        text-align: center;
+        margin: 24px auto;
+        max-width: 760px;
+      }
+      .compare {
+        margin: 55px 0;
+      }
+      .compare h2 {
+        text-align: center;
+        font-size: 25px;
+      }
+      .tablewrap {
+        overflow: auto;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 620px;
+      }
+      th,
+      td {
+        text-align: center;
+        padding: 13px;
+        border-bottom: 1px solid var(--line);
+        font-size: 12px;
+      }
+      th:first-child,
+      td:first-child {
+        text-align: left;
+        color: #c5bfd8;
+      }
+      th {
+        color: var(--violet);
+        background: #171526;
+      }
+      .faq {
+        max-width: 760px;
+        margin: 50px auto;
+      }
+      .faq h2 {
+        text-align: center;
+      }
+      .faq details {
+        border-bottom: 1px solid var(--line);
+        padding: 15px 2px;
+      }
+      .faq summary {
+        cursor: pointer;
+        font-weight: 700;
+        font-size: 13px;
+      }
+      .faq p {
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .footer {
+        text-align: center;
+        color: #777188;
+        font-size: 11px;
+        margin-top: 55px;
+      }
+      @media (max-width: 800px) {
+        .grid {
+          grid-template-columns: 1fr;
+        }
+        .plan {
+          min-height: 0;
+        }
+        .nav {
+          margin-bottom: 45px;
+        }
+        .navlinks {
+          gap: 10px;
+          font-size: 11px;
+        }
+        .hero h1 {
+          letter-spacing: -1.5px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+      <nav class="nav">
+        <a class="brand" href="./index.html">✦ NOVA<span>4</span></a>
+        <div class="navlinks">
+          <a href="./index.html">Accueil</a><a href="./compte.html">Mon compte</a
+          ><a href="./equipe.html">L'équipe</a>
+        </div>
+      </nav>
+      <header class="hero">
+        <div class="eyebrow">LES OFFRES NOVA</div>
+        <h1>Une IA. <span>Votre rythme.</span></h1>
+        <p>
+          Commencez gratuitement, puis choisissez la puissance et les outils dont vous avez besoin.
+          Les tarifs ci-dessous sont une proposition de lancement, à valider avant toute
+          commercialisation.
+        </p>
+      </header>
+      <div class="billing">
+        <span>Mensuel</span
+        ><button id="period" aria-pressed="false">Passer à l'annuel −2 mois</button
+        ><span>Annuel</span>
+      </div>
+      <section class="grid">
+        <article class="plan">
+          <h2>Découverte</h2>
+          <p class="desc">Pour découvrir Nova et discuter au quotidien.</p>
+          <div class="price" data-month="0" data-year="0">0€ <small>/ mois</small></div>
+          <div class="note">Gratuit, sans carte bancaire</div>
+          <ul class="features">
+            <li>30 messages par jour</li>
+            <li>Historique sur cet appareil</li>
+            <li>Modèle Nova standard</li>
+            <li>3 conversations épinglées</li>
+            <li>Support communautaire</li>
+          </ul>
+          <a class="cta" href="./compte.html?plan=decouverte">Commencer gratuitement</a>
+        </article>
+        <article class="plan featured">
+          <span class="tag">POPULAIRE</span>
+          <h2>Nova Plus</h2>
+          <p class="desc">Pour travailler, apprendre et créer plus librement.</p>
+          <div class="price" data-month="5.99" data-year="59.90">5,99€ <small>/ mois</small></div>
+          <div class="note">Prix indicatif — facturation à mettre en place</div>
+          <ul class="features">
+            <li>Jusqu'à 300 messages par jour</li>
+            <li>Historique étendu et export</li>
+            <li>Réponses plus longues</li>
+            <li>Outils de rédaction et code</li>
+            <li>Priorité renforcée dans la file Nova</li>
+          </ul>
+          <a class="cta" href="./compte.html?plan=plus">Choisir Plus</a>
+        </article>
+        <article class="plan">
+          <h2>Nova Studio</h2>
+          <p class="desc">Pour les créateurs et utilisateurs intensifs.</p>
+          <div class="price" data-month="12.99" data-year="129.90">
+            12,99€ <small>/ mois</small>
+          </div>
+          <div class="note">Prix indicatif — facturation à mettre en place</div>
+          <ul class="features">
+            <li>Jusqu'à 1 000 messages par jour</li>
+            <li>Espaces de travail multiples</li>
+            <li>Outils avancés et projets</li>
+            <li>Exports et gestion de données</li>
+            <li>Priorité maximale dans la file Nova</li>
+            <li>Priorité support (à organiser)</li>
+          </ul>
+          <a class="cta" href="./compte.html?plan=studio">Choisir Studio</a>
+        </article>
+      </section>
+      <p class="fine">
+        La priorité concerne les requêtes en attente : Studio passe avant Plus, puis Découverte. Une
+        génération déjà démarrée n’est jamais interrompue. Les paiements nécessitent la
+        configuration Stripe du serveur. Tarifs proposés, à valider avant commercialisation.
+      </p>
+      <section class="compare">
+        <h2>Comparer les forfaits</h2>
+        <div class="tablewrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Fonctionnalité</th>
+                <th>Découverte</th>
+                <th>Plus</th>
+                <th>Studio</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Chat Nova</td>
+                <td>✓</td>
+                <td>✓</td>
+                <td>✓</td>
+              </tr>
+              <tr>
+                <td>Quota quotidien proposé</td>
+                <td>30</td>
+                <td>300</td>
+                <td>1 000</td>
+              </tr>
+              <tr>
+                <td>Historique et export</td>
+                <td>Basique</td>
+                <td>Étendu</td>
+                <td>Étendu</td>
+              </tr>
+              <tr>
+                <td>Espaces de travail</td>
+                <td>1</td>
+                <td>3</td>
+                <td>Illimités*</td>
+              </tr>
+              <tr>
+                <td>Outils avancés</td>
+                <td>—</td>
+                <td>✓</td>
+                <td>✓</td>
+              </tr>
+              <tr>
+                <td>Priorité dans la file d’attente</td>
+                <td>Standard</td>
+                <td>Renforcée</td>
+                <td>Maximale</td>
+              </tr>
+              <tr>
+                <td>Support prioritaire</td>
+                <td>—</td>
+                <td>—</td>
+                <td>À organiser</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="fine">
+          * Sous réserve de capacités techniques et de conditions d'utilisation à définir.
+        </p>
+      </section>
+      <section class="faq">
+        <h2>Questions fréquentes</h2>
+        <details>
+          <summary>Puis-je changer de forfait ?</summary>
+          <p>
+            Le parcours de changement est prévu dans l'espace personnel. Il sera activé avec le
+            système de comptes et de facturation.
+          </p>
+        </details>
+        <details>
+          <summary>Mes conversations sont-elles synchronisées ?</summary>
+          <p>
+            Actuellement, l'application conserve l'historique dans le navigateur. La synchronisation
+            multi-appareils nécessitera un compte serveur.
+          </p>
+        </details>
+        <details>
+          <summary>Les paiements sont-ils déjà actifs ?</summary>
+          <p>
+            Non. Cette page présente les offres envisagées. Il faudra connecter un prestataire de
+            paiement, configurer les produits et sécuriser les webhooks avant de vendre un
+            abonnement.
+          </p>
+        </details>
+      </section>
+      <footer class="footer">Nova4 · Imortal Corp · Offres proposées, non contractuelles</footer>
+    </main>
+    <script>
+      let annual = false;
+      document.getElementById('period').addEventListener('click', () => {
+        annual = !annual;
+        document.getElementById('period').setAttribute('aria-pressed', String(annual));
+        document.querySelectorAll('.price').forEach((el) => {
+          const n = Number(el.dataset[annual ? 'year' : 'month']);
+          el.innerHTML =
+            n.toLocaleString('fr-FR', {
+              minimumFractionDigits: n % 1 ? 2 : 0,
+              maximumFractionDigits: 2,
+            }) +
+            '€ <small>/ mois' +
+            (annual ? ' en moyenne, facturé à l’année' : '') +
+            '</small>';
+        });
+      });
+    </script>
+  </body>
+</html>

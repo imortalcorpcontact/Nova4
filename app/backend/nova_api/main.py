@@ -1,4 +1,5 @@
 """Nova4 API shared by desktop, web and Android."""
+
 import os
 import secrets
 import tempfile
@@ -13,7 +14,9 @@ from .engine import ModelUnavailable, engine
 from . import training
 
 app = FastAPI(title="Nova4 API", version="0.1.0")
-origins = [x.strip() for x in os.getenv("NOVA_CORS_ORIGINS", "*").split(",") if x.strip()]
+origins = [
+    x.strip() for x in os.getenv("NOVA_CORS_ORIGINS", "*").split(",") if x.strip()
+]
 app.add_middleware(
     CORSMiddleware,
     allow_origins=origins or ["*"],
@@ -22,9 +25,11 @@ app.add_middleware(
     allow_headers=["Content-Type", "Authorization"],
 )
 
+
 class Message(BaseModel):
     role: Literal["user", "assistant"]
     content: str = Field(min_length=1, max_length=12000)
+
 
 class ChatRequest(BaseModel):
     messages: list[Message] = Field(min_length=1, max_length=24)
@@ -33,14 +38,17 @@ class ChatRequest(BaseModel):
     top_p: float = Field(default=0.9, ge=0.1, le=1.0)
     instructions: str = Field(default="", max_length=2000)
 
+
 class ChatResponse(BaseModel):
     reply: str
     model: str = "Qwen2.5-1.5B-Instruct"
     provider: str = "Imortal Corp"
 
+
 @app.get("/")
 def root():
     return {"name": "Nova4 API", "docs": "/docs", "health": "/health"}
+
 
 @app.get("/health")
 def health():
@@ -50,6 +58,7 @@ def health():
         "model_loaded": engine.loaded,
         "model_id": os.getenv("NOVA_MODEL_ID", "Qwen/Qwen2.5-1.5B-Instruct"),
     }
+
 
 # One GPU worker serializes inference and always takes the highest-priority waiting plan.
 import itertools
@@ -64,6 +73,7 @@ from . import accounts
 _inference_queue = queue.PriorityQueue()
 _sequence = itertools.count()
 
+
 def _inference_worker():
     while True:
         priority, sequence, future, args = _inference_queue.get()
@@ -74,29 +84,46 @@ def _inference_worker():
                 future.set_exception(exc)
         _inference_queue.task_done()
 
-threading.Thread(target=_inference_worker, daemon=True, name="nova-priority-inference").start()
+
+threading.Thread(
+    target=_inference_worker, daemon=True, name="nova-priority-inference"
+).start()
+
 
 def _bearer(authorization: str | None):
-    return authorization.removeprefix("Bearer ").strip() if authorization and authorization.startswith("Bearer ") else None
+    return (
+        authorization.removeprefix("Bearer ").strip()
+        if authorization and authorization.startswith("Bearer ")
+        else None
+    )
+
 
 @app.post("/api/accounts/register")
 def account_register(payload: dict):
     try:
-        result = accounts.register(str(payload.get("email", "")), str(payload.get("display_name", "")), str(payload.get("password", "")))
+        result = accounts.register(
+            str(payload.get("email", "")),
+            str(payload.get("display_name", "")),
+            str(payload.get("password", "")),
+        )
         return result
     except RuntimeError as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from exc
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
+
 @app.post("/api/accounts/login")
 def account_login(payload: dict):
     try:
-        return accounts.login(str(payload.get("email", "")), str(payload.get("password", "")))
+        return accounts.login(
+            str(payload.get("email", "")), str(payload.get("password", ""))
+        )
     except RuntimeError as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from exc
     except ValueError as exc:
         raise HTTPException(status_code=401, detail=str(exc)) from exc
+
 
 @app.get("/api/accounts/me")
 def account_me(authorization: str | None = Header(default=None)):
@@ -105,107 +132,190 @@ def account_me(authorization: str | None = Header(default=None)):
     except RuntimeError as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from exc
     if not user:
-        raise HTTPException(status_code=401, detail="Connecte-toi pour accéder à ton compte.")
+        raise HTTPException(
+            status_code=401, detail="Connecte-toi pour accéder à ton compte."
+        )
     return accounts.account_snapshot(user)
+
 
 @app.get("/api/plans")
 def plans():
-    return {"plans": accounts.PLANS, "billing_enabled": bool(os.getenv("NOVA_STRIPE_SECRET_KEY"))}
+    return {
+        "plans": accounts.PLANS,
+        "billing_enabled": bool(os.getenv("NOVA_STRIPE_SECRET_KEY")),
+    }
+
 
 @app.post("/api/billing/checkout")
 def billing_checkout(payload: dict, authorization: str | None = Header(default=None)):
     user = accounts.user_from_token(_bearer(authorization))
     if not user:
-        raise HTTPException(status_code=401, detail="Connecte-toi avant de choisir un forfait.")
+        raise HTTPException(
+            status_code=401, detail="Connecte-toi avant de choisir un forfait."
+        )
     plan = str(payload.get("plan", ""))
-    price_id = os.getenv("NOVA_STRIPE_PRICE_PLUS" if plan == "plus" else "NOVA_STRIPE_PRICE_STUDIO" if plan == "studio" else "")
+    price_id = os.getenv(
+        "NOVA_STRIPE_PRICE_PLUS"
+        if plan == "plus"
+        else "NOVA_STRIPE_PRICE_STUDIO" if plan == "studio" else ""
+    )
     secret = os.getenv("NOVA_STRIPE_SECRET_KEY", "")
     if plan not in {"plus", "studio"}:
         raise HTTPException(status_code=400, detail="Forfait payant invalide.")
     if not secret or not price_id:
-        raise HTTPException(status_code=503, detail="Paiement non configuré. Les identifiants Stripe et les prix doivent être ajoutés au serveur.")
+        raise HTTPException(
+            status_code=503,
+            detail="Paiement non configuré. Les identifiants Stripe et les prix doivent être ajoutés au serveur.",
+        )
     try:
         import requests
-        response = requests.post("https://api.stripe.com/v1/checkout/sessions", auth=(secret, ""),
-            data={"mode":"subscription","line_items[0][price]":price_id,"line_items[0][quantity]":"1",
-                  "success_url":os.getenv("NOVA_PUBLIC_URL","https://imortalcorpcontact.github.io/Nova4")+"/compte.html?payment=success",
-                  "cancel_url":os.getenv("NOVA_PUBLIC_URL","https://imortalcorpcontact.github.io/Nova4")+"/offres.html?payment=cancelled",
-                  "client_reference_id":user["id"],"metadata[user_id]":user["id"],"metadata[plan]":plan,
-                  "subscription_data[metadata][user_id]":user["id"],"subscription_data[metadata][plan]":plan},
-            timeout=20)
+
+        response = requests.post(
+            "https://api.stripe.com/v1/checkout/sessions",
+            auth=(secret, ""),
+            data={
+                "mode": "subscription",
+                "line_items[0][price]": price_id,
+                "line_items[0][quantity]": "1",
+                "success_url": os.getenv(
+                    "NOVA_PUBLIC_URL", "https://imortalcorpcontact.github.io/Nova4"
+                )
+                + "/compte.html?payment=success",
+                "cancel_url": os.getenv(
+                    "NOVA_PUBLIC_URL", "https://imortalcorpcontact.github.io/Nova4"
+                )
+                + "/offres.html?payment=cancelled",
+                "client_reference_id": user["id"],
+                "metadata[user_id]": user["id"],
+                "metadata[plan]": plan,
+                "subscription_data[metadata][user_id]": user["id"],
+                "subscription_data[metadata][plan]": plan,
+            },
+            timeout=20,
+        )
         response.raise_for_status()
-        return {"checkout_url":response.json()["url"]}
+        return {"checkout_url": response.json()["url"]}
     except Exception as exc:
-        raise HTTPException(status_code=502, detail="Impossible de créer la session de paiement.") from exc
+        raise HTTPException(
+            status_code=502, detail="Impossible de créer la session de paiement."
+        ) from exc
+
 
 @app.post("/api/billing/webhook")
-async def stripe_webhook(request: Request, stripe_signature: str | None = Header(default=None)):
+async def stripe_webhook(
+    request: Request, stripe_signature: str | None = Header(default=None)
+):
     secret = os.getenv("NOVA_STRIPE_WEBHOOK_SECRET", "")
     if not secret:
         raise HTTPException(status_code=503, detail="Webhook Stripe non configuré.")
     raw = await request.body()
     try:
-        parts = dict(item.split("=",1) for item in (stripe_signature or "").split(",") if "=" in item)
+        parts = dict(
+            item.split("=", 1)
+            for item in (stripe_signature or "").split(",")
+            if "=" in item
+        )
         timestamp = parts["t"]
         signed = timestamp.encode() + b"." + raw
-        expected = __import__("hmac").new(secret.encode(), signed, __import__("hashlib").sha256).hexdigest()
-        if abs(int(datetime.now(timezone.utc).timestamp()) - int(timestamp)) > 300 or not __import__("hmac").compare_digest(expected, parts["v1"]):
+        expected = (
+            __import__("hmac")
+            .new(secret.encode(), signed, __import__("hashlib").sha256)
+            .hexdigest()
+        )
+        if abs(
+            int(datetime.now(timezone.utc).timestamp()) - int(timestamp)
+        ) > 300 or not __import__("hmac").compare_digest(expected, parts["v1"]):
             raise ValueError("signature")
         event = __import__("json").loads(raw)
         event_type = event.get("type")
         obj = event["data"]["object"]
         metadata = obj.get("metadata") or {}
-        if event_type == "checkout.session.completed" and obj.get("mode") == "subscription" and obj.get("payment_status") == "paid":
+        if (
+            event_type == "checkout.session.completed"
+            and obj.get("mode") == "subscription"
+            and obj.get("payment_status") == "paid"
+        ):
             plan, user_id = metadata.get("plan"), metadata.get("user_id")
-            if plan in {"plus","studio"} and user_id:
+            if plan in {"plus", "studio"} and user_id:
                 accounts.set_plan(user_id, plan)
         elif event_type == "customer.subscription.deleted":
             user_id = metadata.get("user_id")
             if user_id:
                 accounts.set_plan(user_id, "decouverte")
-        return {"received":True}
+        return {"received": True}
     except Exception as exc:
-        raise HTTPException(status_code=400, detail="Signature ou événement Stripe invalide.") from exc
+        raise HTTPException(
+            status_code=400, detail="Signature ou événement Stripe invalide."
+        ) from exc
+
 
 @app.post("/api/chat", response_model=ChatResponse)
 def chat(payload: ChatRequest, authorization: str | None = Header(default=None)):
     if training.snapshot()["status"] == "running":
-        raise HTTPException(status_code=503, detail="Nova est en cours d'entraînement. Réessaie lorsque l'entraînement sera terminé.")
+        raise HTTPException(
+            status_code=503,
+            detail="Nova est en cours d'entraînement. Réessaie lorsque l'entraînement sera terminé.",
+        )
     try:
-        user = accounts.user_from_token(_bearer(authorization)) if authorization else None
+        user = (
+            accounts.user_from_token(_bearer(authorization)) if authorization else None
+        )
         if authorization and not user:
             raise HTTPException(status_code=401, detail="Session invalide ou expirée.")
         priority = 2
         if user:
             allowed, used, limit = accounts.consume_quota(user)
             if not allowed:
-                raise HTTPException(status_code=429, detail=f"Quota quotidien atteint ({used}/{limit}). Passe à un forfait supérieur pour augmenter ton quota.")
-            priority = accounts.PLANS.get(user["plan"], accounts.PLANS["decouverte"])["priority"]
+                raise HTTPException(
+                    status_code=429,
+                    detail=f"Quota quotidien atteint ({used}/{limit}). Passe à un forfait supérieur pour augmenter ton quota.",
+                )
+            priority = accounts.PLANS.get(user["plan"], accounts.PLANS["decouverte"])[
+                "priority"
+            ]
         future = Future()
-        _inference_queue.put((priority, next(_sequence), future, (
-            [message.model_dump() for message in payload.messages], payload.max_new_tokens,
-            payload.temperature, payload.top_p, payload.instructions
-        )))
+        _inference_queue.put(
+            (
+                priority,
+                next(_sequence),
+                future,
+                (
+                    [message.model_dump() for message in payload.messages],
+                    payload.max_new_tokens,
+                    payload.temperature,
+                    payload.top_p,
+                    payload.instructions,
+                ),
+            )
+        )
         reply = future.result(timeout=900)
         return ChatResponse(reply=reply)
     except HTTPException:
         raise
     except TimeoutError as exc:
-        raise HTTPException(status_code=504, detail="La requête a expiré dans la file Nova.") from exc
+        raise HTTPException(
+            status_code=504, detail="La requête a expiré dans la file Nova."
+        ) from exc
     except ModelUnavailable as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from exc
+
 
 @app.get("/ready")
 def ready():
     if not engine.loaded:
-        raise HTTPException(status_code=503, detail="Le modèle n'est pas encore chargé.")
+        raise HTTPException(
+            status_code=503, detail="Le modèle n'est pas encore chargé."
+        )
     return {"status": "ready"}
 
 
 def _require_training_admin(authorization: str | None) -> None:
     expected = os.getenv("NOVA_TRAINING_TOKEN", "")
     if not expected:
-        raise HTTPException(status_code=503, detail="Entraînement désactivé : configure NOVA_TRAINING_TOKEN sur le serveur.")
+        raise HTTPException(
+            status_code=503,
+            detail="Entraînement désactivé : configure NOVA_TRAINING_TOKEN sur le serveur.",
+        )
     supplied = authorization.removeprefix("Bearer ").strip() if authorization else ""
     if not secrets.compare_digest(supplied, expected):
         raise HTTPException(status_code=401, detail="Jeton administrateur invalide.")
@@ -215,6 +325,7 @@ def _require_training_admin(authorization: str | None) -> None:
 def training_status():
     try:
         import torch
+
         cuda_available = torch.cuda.is_available()
     except Exception:
         cuda_available = False
@@ -238,11 +349,18 @@ async def start_training(
     if not dataset.filename or not dataset.filename.lower().endswith(".jsonl"):
         raise HTTPException(status_code=400, detail="Importe un fichier .jsonl.")
     if epochs < 1 or epochs > 5 or learning_rate < 0.000001 or learning_rate > 0.001:
-        raise HTTPException(status_code=400, detail="Paramètres hors limites (1–5 époques, LR 0.000001–0.001).")
+        raise HTTPException(
+            status_code=400,
+            detail="Paramètres hors limites (1–5 époques, LR 0.000001–0.001).",
+        )
     raw = await dataset.read(20 * 1024 * 1024 + 1)
     if len(raw) > 20 * 1024 * 1024:
-        raise HTTPException(status_code=413, detail="Fichier trop volumineux (maximum 20 Mo).")
-    temp = tempfile.NamedTemporaryFile(prefix="nova4-training-", suffix=".jsonl", delete=False)
+        raise HTTPException(
+            status_code=413, detail="Fichier trop volumineux (maximum 20 Mo)."
+        )
+    temp = tempfile.NamedTemporaryFile(
+        prefix="nova4-training-", suffix=".jsonl", delete=False
+    )
     try:
         temp.write(raw)
         temp.close()
@@ -268,10 +386,15 @@ def start_wikipedia_training(
 ):
     _require_training_admin(authorization)
     if epochs < 1 or epochs > 5 or learning_rate < 0.000001 or learning_rate > 0.001:
-        raise HTTPException(status_code=400, detail="Paramètres hors limites (1–5 époques, LR 0.000001–0.001).")
+        raise HTTPException(
+            status_code=400,
+            detail="Paramètres hors limites (1–5 époques, LR 0.000001–0.001).",
+        )
     dataset_path = None
     try:
-        dataset_path, count = training.create_wikipedia_dataset(topic, articles, language)
+        dataset_path, count = training.create_wikipedia_dataset(
+            topic, articles, language
+        )
         training.start_training(dataset_path, epochs, learning_rate)
         return {
             "status": "started",
@@ -288,4 +411,7 @@ def start_wikipedia_training(
     except Exception as exc:
         if dataset_path:
             Path(dataset_path).unlink(missing_ok=True)
-        raise HTTPException(status_code=502, detail=f"Impossible de récupérer les articles Wikipedia : {exc}") from exc
+        raise HTTPException(
+            status_code=502,
+            detail=f"Impossible de récupérer les articles Wikipedia : {exc}",
+        ) from exc

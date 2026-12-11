@@ -1,8 +1,454 @@
 <!doctype html>
-<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090912"><title>Compte Nova — Nova4</title><style>
-:root{color-scheme:dark;--bg:#090912;--line:#302b48;--muted:#a29bb8;--text:#f5f2ff;--violet:#9b88ff;--mint:#78e0bb}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -10%,#302454,transparent 48%),var(--bg);color:var(--text);font:14px/1.6 Inter,system-ui,sans-serif}.wrap{max-width:980px;margin:auto;padding:28px 22px 70px}a{color:inherit;text-decoration:none}.nav{display:flex;justify-content:space-between;margin-bottom:48px}.brand{font-size:20px;font-weight:850}.brand span{color:var(--violet)}.links{display:flex;gap:18px;color:var(--muted);font-size:12px}.hero h1{font-size:40px;margin:0;letter-spacing:-1.5px}.muted{color:var(--muted);font-size:12px}.notice{padding:13px;border:1px solid #554779;background:#211b37;border-radius:11px;color:#d8ceff;margin:18px 0;font-size:12px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px}.card{background:linear-gradient(155deg,#19172a,#11111b);border:1px solid var(--line);border-radius:17px;padding:22px}.card h2{font-size:17px;margin:0 0 14px}.label{display:block;color:#c5bddb;font-size:11px;font-weight:700;margin:12px 0 5px}input{width:100%;background:#0d0c16;border:1px solid #3b3654;border-radius:9px;padding:12px;color:white}button,.btn{display:inline-flex;justify-content:center;align-items:center;background:linear-gradient(110deg,#8f7af3,#6654c9);border:0;border-radius:9px;padding:11px 15px;color:white;font-weight:750;font-size:12px;cursor:pointer}.secondary{background:#24213a;border:1px solid #494064}.row{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}.full{width:100%;margin-top:12px}.profile{display:flex;align-items:center;gap:12px}.avatar{width:46px;height:46px;border-radius:14px;background:#302751;display:grid;place-items:center;font-size:20px}.pill{display:inline-block;background:#282342;border:1px solid #504474;border-radius:30px;padding:4px 9px;font-size:10px;color:#d9ceff}.statgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:15px}.stat{background:#11101b;border:1px solid #302b48;border-radius:10px;padding:13px}.stat b{font-size:22px;display:block}.stat small{color:var(--muted);font-size:10px}.bar{height:7px;background:#302b48;border-radius:8px;overflow:hidden;margin:12px 0}.bar span{display:block;height:100%;background:linear-gradient(90deg,#8975f5,#78e0bb);width:0}.status{font-size:12px;color:var(--mint);min-height:20px}.warn{color:#e5c28a}.danger{color:#ffabb2}.hidden{display:none!important}.foot{text-align:center;color:#777188;font-size:10px;margin-top:30px}@media(max-width:700px){.grid{grid-template-columns:1fr}.hero h1{font-size:33px}.links{gap:10px}}
-</style></head><body><main class="wrap"><nav class="nav"><a class="brand" href="./index.html">✦ NOVA<span>4</span></a><div class="links"><a href="./index.html">Chat</a><a href="./offres.html">Forfaits</a><a href="./equipe.html">L'équipe</a></div></nav><header class="hero"><h1>Ton compte Nova</h1><p class="muted">Crée ton compte, retrouve ton forfait et profite de la file de requêtes adaptée à ton abonnement.</p></header><div class="notice">Les comptes sont gérés par le serveur Nova. Le mot de passe est haché côté serveur et les sessions sont signées. Utilise une adresse e-mail à laquelle tu as accès.</div>
-<section id="auth" class="grid"><article class="card"><h2>Connexion</h2><label class="label">Adresse e-mail</label><input id="loginEmail" type="email" autocomplete="email" maxlength="254"><label class="label">Mot de passe</label><input id="loginPassword" type="password" autocomplete="current-password"><button id="login" class="full">Se connecter</button></article><article class="card"><h2>Créer un compte</h2><label class="label">Nom affiché</label><input id="regName" maxlength="40" autocomplete="nickname"><label class="label">Adresse e-mail</label><input id="regEmail" type="email" maxlength="254" autocomplete="email"><label class="label">Mot de passe (10 caractères minimum)</label><input id="regPassword" type="password" minlength="10" maxlength="128" autocomplete="new-password"><button id="register" class="full">Créer mon compte</button></article></section>
-<section id="dashboard" class="grid hidden"><article class="card"><div class="profile"><div class="avatar" id="avatar">N</div><div><h2 id="displayName">Mon compte</h2><div class="muted" id="emailDisplay"></div></div></div><p class="muted">Identifiant membre <span class="pill">Compte actif</span></p><button id="logout" class="secondary">Se déconnecter</button></article><article class="card"><h2>Mon forfait</h2><div class="profile"><div><b id="planName">Découverte</b><div class="muted" id="planDescription">Offre gratuite</div></div><span class="pill" id="priority">Priorité standard</span></div><div class="statgrid"><div class="stat"><b id="used">0</b><small>Requêtes aujourd'hui</small></div><div class="stat"><b id="limit">30</b><small>Quota quotidien</small></div></div><div class="bar"><span id="usageBar"></span></div><p class="muted" id="queueText">La file de requêtes applique la priorité de ton forfait.</p><a class="btn full" href="./offres.html">Découvrir les forfaits</a></article><article class="card"><h2>Changer de forfait</h2><p class="muted">Le passage à un forfait supérieur sera appliqué après confirmation du paiement. Les niveaux de priorité sont gérés par le serveur, pas par le navigateur.</p><div class="row"><button class="secondary checkout" data-plan="plus">Passer à Plus</button><button class="checkout" data-plan="studio">Passer à Studio</button></div><p class="muted warn">Paiement disponible uniquement lorsque Stripe est configuré par l'administrateur Nova.</p></article><article class="card"><h2>Session & données</h2><p class="muted">La session est stockée sur cet appareil. Tu peux te déconnecter à tout moment. La suppression de compte devra être ajoutée avec une procédure de confirmation et de récupération.</p><button class="secondary" id="refresh">Actualiser mon compte</button></article></section><p id="feedback" class="status" role="status" aria-live="polite"></p><footer class="foot">Nova4 · Imortal Corp · Protège ton mot de passe et ne le partage jamais.</footer></main><script>
-const $=id=>document.getElementById(id);const api=()=>((localStorage.getItem('nova4_api_url')||'http://127.0.0.1:8000').replace(/\/$/,''));const tokenKey='nova4_auth_token';let account=null;function say(t,error=false){$('feedback').textContent=t;$('feedback').style.color=error?'#ffabb2':'#78e0bb'}async function call(path,options={}){const headers={...(options.headers||{})};if(localStorage.getItem(tokenKey))headers.Authorization='Bearer '+localStorage.getItem(tokenKey);if(options.body&&!headers['Content-Type'])headers['Content-Type']='application/json';const r=await fetch(api()+path,{...options,headers});const data=await r.json().catch(()=>({}));if(!r.ok)throw new Error(data.detail||'Erreur API '+r.status);return data}function showAuth(){ $('auth').classList.remove('hidden');$('dashboard').classList.add('hidden')}function showDashboard(data){account=data;$('auth').classList.add('hidden');$('dashboard').classList.remove('hidden');const plan=data.plan_details||{};$('displayName').textContent=data.display_name;$('emailDisplay').textContent=data.email;$('avatar').textContent=(data.display_name||'N').charAt(0).toUpperCase();$('planName').textContent=plan.label||data.plan;$('planDescription').textContent=data.plan==='decouverte'?'Offre gratuite': 'Abonnement actif';$('used').textContent=data.used_today??0;$('limit').textContent=plan.daily_limit??30;$('usageBar').style.width=Math.min(100,100*(data.used_today||0)/(plan.daily_limit||30))+'%';$('priority').textContent=data.plan==='studio'?'Priorité maximale':data.plan==='plus'?'Priorité renforcée':'Priorité standard';$('queueText').textContent=data.plan==='studio'?'Tes requêtes passent avant Plus et Découverte lorsque plusieurs demandes attendent.':data.plan==='plus'?'Tes requêtes passent avant les comptes Découverte en attente.':'Les forfaits payants sont servis avant les requêtes Découverte en attente.'}async function refresh(){try{const d=await call('/api/accounts/me');showDashboard(d);say('Compte synchronisé avec Nova.')}catch(e){localStorage.removeItem(tokenKey);showAuth();say(e.message,true)}}$('register').onclick=async()=>{try{const d=await call('/api/accounts/register',{method:'POST',body:JSON.stringify({display_name:$('regName').value,email:$('regEmail').value,password:$('regPassword').value})});localStorage.setItem(tokenKey,d.token);await refresh()}catch(e){say(e.message,true)}};$('login').onclick=async()=>{try{const d=await call('/api/accounts/login',{method:'POST',body:JSON.stringify({email:$('loginEmail').value,password:$('loginPassword').value})});localStorage.setItem(tokenKey,d.token);await refresh()}catch(e){say(e.message,true)}};$('logout').onclick=()=>{localStorage.removeItem(tokenKey);showAuth();say('Déconnexion effectuée.')};$('refresh').onclick=refresh;document.querySelectorAll('.checkout').forEach(b=>b.onclick=async()=>{try{const d=await call('/api/billing/checkout',{method:'POST',body:JSON.stringify({plan:b.dataset.plan})});location.href=d.checkout_url}catch(e){say(e.message,true)}});if(localStorage.getItem(tokenKey))refresh();else showAuth();if(new URLSearchParams(location.search).get('payment')==='success')say('Paiement reçu. Le forfait sera actualisé après confirmation sécurisée de Stripe.');
-</script></body></html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#090912" />
+    <title>Compte Nova — Nova4</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #090912;
+        --line: #302b48;
+        --muted: #a29bb8;
+        --text: #f5f2ff;
+        --violet: #9b88ff;
+        --mint: #78e0bb;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: radial-gradient(ellipse at 50% -10%, #302454, transparent 48%), var(--bg);
+        color: var(--text);
+        font:
+          14px/1.6 Inter,
+          system-ui,
+          sans-serif;
+      }
+      .wrap {
+        max-width: 980px;
+        margin: auto;
+        padding: 28px 22px 70px;
+      }
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+      .nav {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 48px;
+      }
+      .brand {
+        font-size: 20px;
+        font-weight: 850;
+      }
+      .brand span {
+        color: var(--violet);
+      }
+      .links {
+        display: flex;
+        gap: 18px;
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .hero h1 {
+        font-size: 40px;
+        margin: 0;
+        letter-spacing: -1.5px;
+      }
+      .muted {
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .notice {
+        padding: 13px;
+        border: 1px solid #554779;
+        background: #211b37;
+        border-radius: 11px;
+        color: #d8ceff;
+        margin: 18px 0;
+        font-size: 12px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+        margin-top: 20px;
+      }
+      .card {
+        background: linear-gradient(155deg, #19172a, #11111b);
+        border: 1px solid var(--line);
+        border-radius: 17px;
+        padding: 22px;
+      }
+      .card h2 {
+        font-size: 17px;
+        margin: 0 0 14px;
+      }
+      .label {
+        display: block;
+        color: #c5bddb;
+        font-size: 11px;
+        font-weight: 700;
+        margin: 12px 0 5px;
+      }
+      input {
+        width: 100%;
+        background: #0d0c16;
+        border: 1px solid #3b3654;
+        border-radius: 9px;
+        padding: 12px;
+        color: white;
+      }
+      button,
+      .btn {
+        display: inline-flex;
+        justify-content: center;
+        align-items: center;
+        background: linear-gradient(110deg, #8f7af3, #6654c9);
+        border: 0;
+        border-radius: 9px;
+        padding: 11px 15px;
+        color: white;
+        font-weight: 750;
+        font-size: 12px;
+        cursor: pointer;
+      }
+      .secondary {
+        background: #24213a;
+        border: 1px solid #494064;
+      }
+      .row {
+        display: flex;
+        gap: 9px;
+        flex-wrap: wrap;
+        margin-top: 14px;
+      }
+      .full {
+        width: 100%;
+        margin-top: 12px;
+      }
+      .profile {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .avatar {
+        width: 46px;
+        height: 46px;
+        border-radius: 14px;
+        background: #302751;
+        display: grid;
+        place-items: center;
+        font-size: 20px;
+      }
+      .pill {
+        display: inline-block;
+        background: #282342;
+        border: 1px solid #504474;
+        border-radius: 30px;
+        padding: 4px 9px;
+        font-size: 10px;
+        color: #d9ceff;
+      }
+      .statgrid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        margin-top: 15px;
+      }
+      .stat {
+        background: #11101b;
+        border: 1px solid #302b48;
+        border-radius: 10px;
+        padding: 13px;
+      }
+      .stat b {
+        font-size: 22px;
+        display: block;
+      }
+      .stat small {
+        color: var(--muted);
+        font-size: 10px;
+      }
+      .bar {
+        height: 7px;
+        background: #302b48;
+        border-radius: 8px;
+        overflow: hidden;
+        margin: 12px 0;
+      }
+      .bar span {
+        display: block;
+        height: 100%;
+        background: linear-gradient(90deg, #8975f5, #78e0bb);
+        width: 0;
+      }
+      .status {
+        font-size: 12px;
+        color: var(--mint);
+        min-height: 20px;
+      }
+      .warn {
+        color: #e5c28a;
+      }
+      .danger {
+        color: #ffabb2;
+      }
+      .hidden {
+        display: none !important;
+      }
+      .foot {
+        text-align: center;
+        color: #777188;
+        font-size: 10px;
+        margin-top: 30px;
+      }
+      @media (max-width: 700px) {
+        .grid {
+          grid-template-columns: 1fr;
+        }
+        .hero h1 {
+          font-size: 33px;
+        }
+        .links {
+          gap: 10px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+      <nav class="nav">
+        <a class="brand" href="./index.html">✦ NOVA<span>4</span></a>
+        <div class="links">
+          <a href="./index.html">Chat</a><a href="./offres.html">Forfaits</a
+          ><a href="./equipe.html">L'équipe</a>
+        </div>
+      </nav>
+      <header class="hero">
+        <h1>Ton compte Nova</h1>
+        <p class="muted">
+          Crée ton compte, retrouve ton forfait et profite de la file de requêtes adaptée à ton
+          abonnement.
+        </p>
+      </header>
+      <div class="notice">
+        Les comptes sont gérés par le serveur Nova. Le mot de passe est haché côté serveur et les
+        sessions sont signées. Utilise une adresse e-mail à laquelle tu as accès.
+      </div>
+      <section id="auth" class="grid">
+        <article class="card">
+          <h2>Connexion</h2>
+          <label class="label">Adresse e-mail</label
+          ><input id="loginEmail" type="email" autocomplete="email" maxlength="254" /><label
+            class="label"
+            >Mot de passe</label
+          ><input id="loginPassword" type="password" autocomplete="current-password" /><button
+            id="login"
+            class="full"
+          >
+            Se connecter
+          </button>
+        </article>
+        <article class="card">
+          <h2>Créer un compte</h2>
+          <label class="label">Nom affiché</label
+          ><input id="regName" maxlength="40" autocomplete="nickname" /><label class="label"
+            >Adresse e-mail</label
+          ><input id="regEmail" type="email" maxlength="254" autocomplete="email" /><label
+            class="label"
+            >Mot de passe (10 caractères minimum)</label
+          ><input
+            id="regPassword"
+            type="password"
+            minlength="10"
+            maxlength="128"
+            autocomplete="new-password"
+          /><button id="register" class="full">Créer mon compte</button>
+        </article>
+      </section>
+      <section id="dashboard" class="grid hidden">
+        <article class="card">
+          <div class="profile">
+            <div class="avatar" id="avatar">N</div>
+            <div>
+              <h2 id="displayName">Mon compte</h2>
+              <div class="muted" id="emailDisplay"></div>
+            </div>
+          </div>
+          <p class="muted">Identifiant membre <span class="pill">Compte actif</span></p>
+          <button id="logout" class="secondary">Se déconnecter</button>
+        </article>
+        <article class="card">
+          <h2>Mon forfait</h2>
+          <div class="profile">
+            <div>
+              <b id="planName">Découverte</b>
+              <div class="muted" id="planDescription">Offre gratuite</div>
+            </div>
+            <span class="pill" id="priority">Priorité standard</span>
+          </div>
+          <div class="statgrid">
+            <div class="stat"><b id="used">0</b><small>Requêtes aujourd'hui</small></div>
+            <div class="stat"><b id="limit">30</b><small>Quota quotidien</small></div>
+          </div>
+          <div class="bar"><span id="usageBar"></span></div>
+          <p class="muted" id="queueText">
+            La file de requêtes applique la priorité de ton forfait.
+          </p>
+          <a class="btn full" href="./offres.html">Découvrir les forfaits</a>
+        </article>
+        <article class="card">
+          <h2>Changer de forfait</h2>
+          <p class="muted">
+            Le passage à un forfait supérieur sera appliqué après confirmation du paiement. Les
+            niveaux de priorité sont gérés par le serveur, pas par le navigateur.
+          </p>
+          <div class="row">
+            <button class="secondary checkout" data-plan="plus">Passer à Plus</button
+            ><button class="checkout" data-plan="studio">Passer à Studio</button>
+          </div>
+          <p class="muted warn">
+            Paiement disponible uniquement lorsque Stripe est configuré par l'administrateur Nova.
+          </p>
+        </article>
+        <article class="card">
+          <h2>Session & données</h2>
+          <p class="muted">
+            La session est stockée sur cet appareil. Tu peux te déconnecter à tout moment. La
+            suppression de compte devra être ajoutée avec une procédure de confirmation et de
+            récupération.
+          </p>
+          <button class="secondary" id="refresh">Actualiser mon compte</button>
+        </article>
+      </section>
+      <p id="feedback" class="status" role="status" aria-live="polite"></p>
+      <footer class="foot">
+        Nova4 · Imortal Corp · Protège ton mot de passe et ne le partage jamais.
+      </footer>
+    </main>
+    <script>
+      const $ = (id) => document.getElementById(id);
+      const api = () =>
+        (localStorage.getItem('nova4_api_url') || 'http://127.0.0.1:8000').replace(/\/$/, '');
+      const tokenKey = 'nova4_auth_token';
+      let account = null;
+      function say(t, error = false) {
+        $('feedback').textContent = t;
+        $('feedback').style.color = error ? '#ffabb2' : '#78e0bb';
+      }
+      async function call(path, options = {}) {
+        const headers = { ...(options.headers || {}) };
+        if (localStorage.getItem(tokenKey))
+          headers.Authorization = 'Bearer ' + localStorage.getItem(tokenKey);
+        if (options.body && !headers['Content-Type']) headers['Content-Type'] = 'application/json';
+        const r = await fetch(api() + path, { ...options, headers });
+        const data = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(data.detail || 'Erreur API ' + r.status);
+        return data;
+      }
+      function showAuth() {
+        $('auth').classList.remove('hidden');
+        $('dashboard').classList.add('hidden');
+      }
+      function showDashboard(data) {
+        account = data;
+        $('auth').classList.add('hidden');
+        $('dashboard').classList.remove('hidden');
+        const plan = data.plan_details || {};
+        $('displayName').textContent = data.display_name;
+        $('emailDisplay').textContent = data.email;
+        $('avatar').textContent = (data.display_name || 'N').charAt(0).toUpperCase();
+        $('planName').textContent = plan.label || data.plan;
+        $('planDescription').textContent =
+          data.plan === 'decouverte' ? 'Offre gratuite' : 'Abonnement actif';
+        $('used').textContent = data.used_today ?? 0;
+        $('limit').textContent = plan.daily_limit ?? 30;
+        $('usageBar').style.width =
+          Math.min(100, (100 * (data.used_today || 0)) / (plan.daily_limit || 30)) + '%';
+        $('priority').textContent =
+          data.plan === 'studio'
+            ? 'Priorité maximale'
+            : data.plan === 'plus'
+              ? 'Priorité renforcée'
+              : 'Priorité standard';
+        $('queueText').textContent =
+          data.plan === 'studio'
+            ? 'Tes requêtes passent avant Plus et Découverte lorsque plusieurs demandes attendent.'
+            : data.plan === 'plus'
+              ? 'Tes requêtes passent avant les comptes Découverte en attente.'
+              : 'Les forfaits payants sont servis avant les requêtes Découverte en attente.';
+      }
+      async function refresh() {
+        try {
+          const d = await call('/api/accounts/me');
+          showDashboard(d);
+          say('Compte synchronisé avec Nova.');
+        } catch (e) {
+          localStorage.removeItem(tokenKey);
+          showAuth();
+          say(e.message, true);
+        }
+      }
+      $('register').onclick = async () => {
+        try {
+          const d = await call('/api/accounts/register', {
+            method: 'POST',
+            body: JSON.stringify({
+              display_name: $('regName').value,
+              email: $('regEmail').value,
+              password: $('regPassword').value,
+            }),
+          });
+          localStorage.setItem(tokenKey, d.token);
+          await refresh();
+        } catch (e) {
+          say(e.message, true);
+        }
+      };
+      $('login').onclick = async () => {
+        try {
+          const d = await call('/api/accounts/login', {
+            method: 'POST',
+            body: JSON.stringify({
+              email: $('loginEmail').value,
+              password: $('loginPassword').value,
+            }),
+          });
+          localStorage.setItem(tokenKey, d.token);
+          await refresh();
+        } catch (e) {
+          say(e.message, true);
+        }
+      };
+      $('logout').onclick = () => {
+        localStorage.removeItem(tokenKey);
+        showAuth();
+        say('Déconnexion effectuée.');
+      };
+      $('refresh').onclick = refresh;
+      document.querySelectorAll('.checkout').forEach(
+        (b) =>
+          (b.onclick = async () => {
+            try {
+              const d = await call('/api/billing/checkout', {
+                method: 'POST',
+                body: JSON.stringify({ plan: b.dataset.plan }),
+              });
+              location.href = d.checkout_url;
+            } catch (e) {
+              say(e.message, true);
+            }
+          })
+      );
+      if (localStorage.getItem(tokenKey)) refresh();
+      else showAuth();
+      if (new URLSearchParams(location.search).get('payment') === 'success')
+        say('Paiement reçu. Le forfait sera actualisé après confirmation sécurisée de Stripe.');
+    </script>
+  </body>
+</html>
