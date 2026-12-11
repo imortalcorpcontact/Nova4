@@ -1,0 +1,14 @@
+# Données, modèles et artefacts d'entraînement : ne jamais reformater.
+checkpoints/
+data/
+models/
+*.bin
+*.safetensors
+*.pt
+*.pth
+*.webp
+*.png
+*.jpg
+*.jpeg
+*.ico
+*.pdf
