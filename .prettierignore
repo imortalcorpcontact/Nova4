@@ -12,3 +12,6 @@ models/
 *.jpeg
 *.ico
 *.pdf
+
+# Les workflows GitHub sont exclus pour ne pas modifier des fichiers nécessitant le droit workflows.
+.github/workflows/
