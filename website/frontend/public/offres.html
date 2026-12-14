@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="theme-color" content="#090912" />
-    <title>Forfaits Nova — Nova4</title>
+    <title>Forfaits NovaIA — Imortal Corp</title>
     <style>
       :root {
         color-scheme: dark;
@@ -279,7 +279,7 @@
   <body>
     <main class="wrap">
       <nav class="nav">
-        <a class="brand" href="./index.html">✦ NOVA<span>4</span></a>
+        <a class="brand" href="./index.html">✦ NOVA<span>IA</span></a>
         <div class="navlinks">
           <a href="./index.html">Accueil</a><a href="./compte.html">Mon compte</a
           ><a href="./equipe.html">L'équipe</a>
@@ -427,7 +427,7 @@
             maximumFractionDigits: 2,
           });
           el.innerHTML = formatted + '€ <small>' +
-            (annual ? (amount === 0 ? '/ an' : '/ an · payé annuellement') : '/ mois') +
+            (annual ? (amount === 0 ? '/ an' : '/ an · soit ' + (amount / 12).toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €/mois') : '/ mois') +
             '</small>';
         });
         periodButton.textContent = annual
