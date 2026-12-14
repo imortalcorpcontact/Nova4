@@ -101,7 +101,7 @@
       }
       .grid {
         display: grid;
-        grid-template-columns: repeat(3, 1fr);
+        grid-template-columns: repeat(4, minmax(0, 1fr));
         gap: 16px;
       }
       .plan {
@@ -253,9 +253,9 @@
         font-size: 11px;
         margin-top: 55px;
       }
-      @media (max-width: 800px) {
+      @media (max-width: 950px) {
         .grid {
-          grid-template-columns: 1fr;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
         }
         .plan {
           min-height: 0;
@@ -270,6 +270,9 @@
         .hero h1 {
           letter-spacing: -1.5px;
         }
+      }
+      @media (max-width: 600px) {
+        .grid { grid-template-columns: 1fr; }
       }
     </style>
   </head>
@@ -286,129 +289,104 @@
         <div class="eyebrow">LES OFFRES NOVA</div>
         <h1>Une IA. <span>Votre rythme.</span></h1>
         <p>
-          Commencez gratuitement, puis choisissez la puissance et les outils dont vous avez besoin.
-          Les tarifs ci-dessous sont une proposition de lancement, à valider avant toute
-          commercialisation.
+          Tous les forfaits donnent accès à l'ensemble des modèles Nova et des niveaux ARC.
+          Choisissez simplement votre volume mensuel de génération d'images et les avantages qui vous conviennent.
         </p>
       </header>
       <div class="billing">
         <span>Mensuel</span
-        ><button id="period" aria-pressed="false">Passer à l'annuel −2 mois</button
-        ><span>Annuel</span>
+        ><button id="period" aria-pressed="false">Activer la réduction annuelle de 15 %</button
+        ><span>Annuel · −15 %</span>
       </div>
       <section class="grid">
         <article class="plan">
-          <h2>Découverte</h2>
-          <p class="desc">Pour découvrir Nova et discuter au quotidien.</p>
+          <h2>Lite</h2>
+          <p class="desc">Pour découvrir Nova et profiter de l'essentiel.</p>
           <div class="price" data-month="0" data-year="0">0€ <small>/ mois</small></div>
           <div class="note">Gratuit, sans carte bancaire</div>
           <ul class="features">
-            <li>30 messages par jour</li>
-            <li>Historique sur cet appareil</li>
-            <li>Modèle Nova standard</li>
-            <li>3 conversations épinglées</li>
-            <li>Support communautaire</li>
+            <li>20 générations d'images par mois</li>
+            <li>Messages illimités</li>
+            <li>Accès aux 4 modèles Nova</li>
+            <li>Accès aux niveaux ARC 1, 2 et 3</li>
+            <li>Chat, code et génération d'images</li>
           </ul>
-          <a class="cta" href="./compte.html?plan=decouverte">Commencer gratuitement</a>
+          <a class="cta" href="./compte.html?plan=lite">Commencer gratuitement</a>
+        </article>
+        <article class="plan">
+          <h2>Medium</h2>
+          <p class="desc">Pour apprendre, travailler et créer régulièrement.</p>
+          <div class="price" data-month="5.99" data-year="61.10">5,99€ <small>/ mois</small></div>
+          <div class="note">200 générations d'images par mois</div>
+          <ul class="features">
+            <li>200 générations d'images par mois</li>
+            <li>Messages illimités</li>
+            <li>Accès aux 4 modèles Nova</li>
+            <li>Accès aux niveaux ARC 1, 2 et 3</li>
+            <li>Chat, code et génération d'images</li>
+          </ul>
+          <a class="cta" href="./compte.html?plan=medium">Choisir Medium</a>
         </article>
         <article class="plan featured">
           <span class="tag">POPULAIRE</span>
-          <h2>Nova Plus</h2>
-          <p class="desc">Pour travailler, apprendre et créer plus librement.</p>
-          <div class="price" data-month="5.99" data-year="59.90">5,99€ <small>/ mois</small></div>
-          <div class="note">Prix indicatif — facturation à mettre en place</div>
+          <h2>Pro</h2>
+          <p class="desc">Pour les utilisateurs réguliers et les créateurs.</p>
+          <div class="price" data-month="19.99" data-year="203.90">19,99€ <small>/ mois</small></div>
+          <div class="note">1 000 générations d'images par mois</div>
           <ul class="features">
-            <li>Jusqu'à 300 messages par jour</li>
-            <li>Historique étendu et export</li>
-            <li>Réponses plus longues</li>
-            <li>Outils de rédaction et code</li>
-            <li>Priorité renforcée dans la file Nova</li>
+            <li>1 000 générations d'images par mois</li>
+            <li>Messages illimités</li>
+            <li>Accès aux 4 modèles Nova</li>
+            <li>Accès aux niveaux ARC 1, 2 et 3</li>
+            <li>Chat, code et génération d'images</li>
           </ul>
-          <a class="cta" href="./compte.html?plan=plus">Choisir Plus</a>
+          <a class="cta" href="./compte.html?plan=pro">Choisir Pro</a>
         </article>
         <article class="plan">
-          <h2>Nova Studio</h2>
-          <p class="desc">Pour les créateurs et utilisateurs intensifs.</p>
-          <div class="price" data-month="12.99" data-year="129.90">
-            12,99€ <small>/ mois</small>
-          </div>
-          <div class="note">Prix indicatif — facturation à mettre en place</div>
+          <span class="tag">ACCÈS ANTICIPÉ</span>
+          <h2>Max</h2>
+          <p class="desc">Pour profiter de Nova sans limite d'images et en avant-première.</p>
+          <div class="price" data-month="39.99" data-year="407.90">39,99€ <small>/ mois</small></div>
+          <div class="note">Générations d'images illimitées*</div>
           <ul class="features">
-            <li>Jusqu'à 1 000 messages par jour</li>
-            <li>Espaces de travail multiples</li>
-            <li>Outils avancés et projets</li>
-            <li>Exports et gestion de données</li>
-            <li>Priorité maximale dans la file Nova</li>
-            <li>Priorité support (à organiser)</li>
+            <li>Générations d'images illimitées*</li>
+            <li>Messages illimités</li>
+            <li>Accès aux 4 modèles Nova</li>
+            <li>Accès aux niveaux ARC 1, 2 et 3</li>
+            <li>Accès anticipé aux versions expérimentales</li>
+            <li>Nouvelles fonctionnalités en avant-première</li>
           </ul>
-          <a class="cta" href="./compte.html?plan=studio">Choisir Studio</a>
+          <a class="cta" href="./compte.html?plan=max">Choisir Max</a>
         </article>
       </section>
       <p class="fine">
-        La priorité concerne les requêtes en attente : Studio passe avant Plus, puis Découverte. Une
-        génération déjà démarrée n’est jamais interrompue. Les paiements nécessitent la
-        configuration Stripe du serveur. Tarifs proposés, à valider avant commercialisation.
+        Tous les forfaits incluent les messages illimités, les quatre modèles Nova (Lite 100 M,
+        Medium 500 M, Pro 50 Md et Pro Max 150 Md de paramètres) et les trois niveaux ARC :
+        Chat, Chat + Code et Chat + Code + Images. Les quotas d'images sont renouvelés chaque mois.
+        Le forfait Max est soumis à une politique d'utilisation raisonnable pour préserver le service.
+        Les paiements et les droits d'accès devront être activés côté serveur avant la commercialisation.
       </p>
       <section class="compare">
         <h2>Comparer les forfaits</h2>
         <div class="tablewrap">
           <table>
             <thead>
-              <tr>
-                <th>Fonctionnalité</th>
-                <th>Découverte</th>
-                <th>Plus</th>
-                <th>Studio</th>
-              </tr>
+              <tr><th>Fonctionnalité</th><th>Lite</th><th>Medium</th><th>Pro</th><th>Max</th></tr>
             </thead>
             <tbody>
-              <tr>
-                <td>Chat Nova</td>
-                <td>✓</td>
-                <td>✓</td>
-                <td>✓</td>
-              </tr>
-              <tr>
-                <td>Quota quotidien proposé</td>
-                <td>30</td>
-                <td>300</td>
-                <td>1 000</td>
-              </tr>
-              <tr>
-                <td>Historique et export</td>
-                <td>Basique</td>
-                <td>Étendu</td>
-                <td>Étendu</td>
-              </tr>
-              <tr>
-                <td>Espaces de travail</td>
-                <td>1</td>
-                <td>3</td>
-                <td>Illimités*</td>
-              </tr>
-              <tr>
-                <td>Outils avancés</td>
-                <td>—</td>
-                <td>✓</td>
-                <td>✓</td>
-              </tr>
-              <tr>
-                <td>Priorité dans la file d’attente</td>
-                <td>Standard</td>
-                <td>Renforcée</td>
-                <td>Maximale</td>
-              </tr>
-              <tr>
-                <td>Support prioritaire</td>
-                <td>—</td>
-                <td>—</td>
-                <td>À organiser</td>
-              </tr>
+              <tr><td>Prix mensuel</td><td>0 €</td><td>5,99 €</td><td>19,99 €</td><td>39,99 €</td></tr>
+              <tr><td>Prix annuel (−15 %)</td><td>Gratuit</td><td>61,10 €</td><td>203,90 €</td><td>407,90 €</td></tr>
+              <tr><td>Génération d'images / mois</td><td>20</td><td>200</td><td>1 000</td><td>Illimitée*</td></tr>
+              <tr><td>Messages</td><td>Illimités</td><td>Illimités</td><td>Illimités</td><td>Illimités</td></tr>
+              <tr><td>Modèles Nova (100 M à 150 Md)</td><td>Tous</td><td>Tous</td><td>Tous</td><td>Tous</td></tr>
+              <tr><td>Niveaux ARC 1, 2 et 3</td><td>Tous</td><td>Tous</td><td>Tous</td><td>Tous</td></tr>
+              <tr><td>Accès anticipé aux versions expérimentales</td><td>—</td><td>—</td><td>—</td><td>✓</td></tr>
             </tbody>
           </table>
         </div>
         <p class="fine">
-          * Sous réserve de capacités techniques et de conditions d'utilisation à définir.
+          * L'usage illimité reste soumis à des mesures anti-abus et à une politique d'utilisation raisonnable.
+          Les quotas d'images sont renouvelés chaque mois, même avec un paiement annuel.
         </p>
       </section>
       <section class="faq">
@@ -428,32 +406,38 @@
           </p>
         </details>
         <details>
-          <summary>Les paiements sont-ils déjà actifs ?</summary>
+          <summary>Comment fonctionne la réduction annuelle ?</summary>
           <p>
-            Non. Cette page présente les offres envisagées. Il faudra connecter un prestataire de
-            paiement, configurer les produits et sécuriser les webhooks avant de vendre un
-            abonnement.
+            L'abonnement annuel bénéficie de 15 % de réduction par rapport à douze mensualités.
+            Il est payé en une fois. Le quota mensuel d'images continue de se renouveler chaque mois.
+            Le paiement en ligne doit être activé avant la commercialisation.
           </p>
         </details>
       </section>
-      <footer class="footer">Nova4 · Imortal Corp · Offres proposées, non contractuelles</footer>
+      <footer class="footer">NovaIA · Imortal Corp · Tarifs proposés, sous réserve d'activation de la facturation</footer>
     </main>
     <script>
       let annual = false;
-      document.getElementById('period').addEventListener('click', () => {
-        annual = !annual;
-        document.getElementById('period').setAttribute('aria-pressed', String(annual));
+      const periodButton = document.getElementById('period');
+      function renderPrices() {
         document.querySelectorAll('.price').forEach((el) => {
-          const n = Number(el.dataset[annual ? 'year' : 'month']);
-          el.innerHTML =
-            n.toLocaleString('fr-FR', {
-              minimumFractionDigits: n % 1 ? 2 : 0,
-              maximumFractionDigits: 2,
-            }) +
-            '€ <small>/ mois' +
-            (annual ? ' en moyenne, facturé à l’année' : '') +
+          const amount = Number(el.dataset[annual ? 'year' : 'month']);
+          const formatted = amount.toLocaleString('fr-FR', {
+            minimumFractionDigits: amount % 1 ? 2 : 0,
+            maximumFractionDigits: 2,
+          });
+          el.innerHTML = formatted + '€ <small>' +
+            (annual ? (amount === 0 ? '/ an' : '/ an · payé annuellement') : '/ mois') +
             '</small>';
         });
+        periodButton.textContent = annual
+          ? '−15 % appliqués · Afficher le mensuel'
+          : 'Activer la réduction annuelle de 15 %';
+        periodButton.setAttribute('aria-pressed', String(annual));
+      }
+      periodButton.addEventListener('click', () => {
+        annual = !annual;
+        renderPrices();
       });
     </script>
   </body>
