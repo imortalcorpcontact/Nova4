@@ -272,7 +272,9 @@
         }
       }
       @media (max-width: 600px) {
-        .grid { grid-template-columns: 1fr; }
+        .grid {
+          grid-template-columns: 1fr;
+        }
       }
     </style>
   </head>
@@ -290,7 +292,8 @@
         <h1>Une IA. <span>Votre rythme.</span></h1>
         <p>
           Tous les forfaits donnent accès à l'ensemble des modèles Nova et des niveaux ARC.
-          Choisissez simplement votre volume mensuel de génération d'images et les avantages qui vous conviennent.
+          Choisissez simplement votre volume mensuel de génération d'images et les avantages qui
+          vous conviennent.
         </p>
       </header>
       <div class="billing">
@@ -331,7 +334,9 @@
           <span class="tag">POPULAIRE</span>
           <h2>Pro</h2>
           <p class="desc">Pour les utilisateurs réguliers et les créateurs.</p>
-          <div class="price" data-month="19.99" data-year="203.90">19,99€ <small>/ mois</small></div>
+          <div class="price" data-month="19.99" data-year="203.90">
+            19,99€ <small>/ mois</small>
+          </div>
           <div class="note">1 000 générations d'images par mois</div>
           <ul class="features">
             <li>1 000 générations d'images par mois</li>
@@ -346,7 +351,9 @@
           <span class="tag">ACCÈS ANTICIPÉ</span>
           <h2>Max</h2>
           <p class="desc">Pour profiter de Nova sans limite d'images et en avant-première.</p>
-          <div class="price" data-month="39.99" data-year="407.90">39,99€ <small>/ mois</small></div>
+          <div class="price" data-month="39.99" data-year="407.90">
+            39,99€ <small>/ mois</small>
+          </div>
           <div class="note">Générations d'images illimitées*</div>
           <ul class="features">
             <li>Générations d'images illimitées*</li>
@@ -361,32 +368,82 @@
       </section>
       <p class="fine">
         Tous les forfaits incluent les messages illimités, les quatre modèles Nova (Lite 100 M,
-        Medium 500 M, Pro 50 Md et Pro Max 150 Md de paramètres) et les trois niveaux ARC :
-        Chat, Chat + Code et Chat + Code + Images. Les quotas d'images sont renouvelés chaque mois.
-        Le forfait Max est soumis à une politique d'utilisation raisonnable pour préserver le service.
-        Les paiements et les droits d'accès devront être activés côté serveur avant la commercialisation.
+        Medium 500 M, Pro 50 Md et Pro Max 150 Md de paramètres) et les trois niveaux ARC : Chat,
+        Chat + Code et Chat + Code + Images. Les quotas d'images sont renouvelés chaque mois. Le
+        forfait Max est soumis à une politique d'utilisation raisonnable pour préserver le service.
+        Les paiements et les droits d'accès devront être activés côté serveur avant la
+        commercialisation.
       </p>
       <section class="compare">
         <h2>Comparer les forfaits</h2>
         <div class="tablewrap">
           <table>
             <thead>
-              <tr><th>Fonctionnalité</th><th>Lite</th><th>Medium</th><th>Pro</th><th>Max</th></tr>
+              <tr>
+                <th>Fonctionnalité</th>
+                <th>Lite</th>
+                <th>Medium</th>
+                <th>Pro</th>
+                <th>Max</th>
+              </tr>
             </thead>
             <tbody>
-              <tr><td>Prix mensuel</td><td>0 €</td><td>5,99 €</td><td>19,99 €</td><td>39,99 €</td></tr>
-              <tr><td>Prix annuel (−15 %)</td><td>Gratuit</td><td>61,10 €</td><td>203,90 €</td><td>407,90 €</td></tr>
-              <tr><td>Génération d'images / mois</td><td>20</td><td>200</td><td>1 000</td><td>Illimitée*</td></tr>
-              <tr><td>Messages</td><td>Illimités</td><td>Illimités</td><td>Illimités</td><td>Illimités</td></tr>
-              <tr><td>Modèles Nova (100 M à 150 Md)</td><td>Tous</td><td>Tous</td><td>Tous</td><td>Tous</td></tr>
-              <tr><td>Niveaux ARC 1, 2 et 3</td><td>Tous</td><td>Tous</td><td>Tous</td><td>Tous</td></tr>
-              <tr><td>Accès anticipé aux versions expérimentales</td><td>—</td><td>—</td><td>—</td><td>✓</td></tr>
+              <tr>
+                <td>Prix mensuel</td>
+                <td>0 €</td>
+                <td>5,99 €</td>
+                <td>19,99 €</td>
+                <td>39,99 €</td>
+              </tr>
+              <tr>
+                <td>Prix annuel (−15 %)</td>
+                <td>Gratuit</td>
+                <td>61,10 €</td>
+                <td>203,90 €</td>
+                <td>407,90 €</td>
+              </tr>
+              <tr>
+                <td>Génération d'images / mois</td>
+                <td>20</td>
+                <td>200</td>
+                <td>1 000</td>
+                <td>Illimitée*</td>
+              </tr>
+              <tr>
+                <td>Messages</td>
+                <td>Illimités</td>
+                <td>Illimités</td>
+                <td>Illimités</td>
+                <td>Illimités</td>
+              </tr>
+              <tr>
+                <td>Modèles Nova (100 M à 150 Md)</td>
+                <td>Tous</td>
+                <td>Tous</td>
+                <td>Tous</td>
+                <td>Tous</td>
+              </tr>
+              <tr>
+                <td>Niveaux ARC 1, 2 et 3</td>
+                <td>Tous</td>
+                <td>Tous</td>
+                <td>Tous</td>
+                <td>Tous</td>
+              </tr>
+              <tr>
+                <td>Accès anticipé aux versions expérimentales</td>
+                <td>—</td>
+                <td>—</td>
+                <td>—</td>
+                <td>✓</td>
+              </tr>
             </tbody>
           </table>
         </div>
         <p class="fine">
-          * L'usage illimité reste soumis à des mesures anti-abus et à une politique d'utilisation raisonnable.
-          Les quotas d'images sont renouvelés chaque mois, même avec un paiement annuel.
+          * L'usage illimité reste soumis à des mesures anti-abus et à une politique d'utilisation
+          raisonnable. Les quotas d'images sont renouvelés chaque mois, même avec un paiement
+          annuel.
         </p>
       </section>
       <section class="faq">
@@ -408,13 +465,15 @@
         <details>
           <summary>Comment fonctionne la réduction annuelle ?</summary>
           <p>
-            L'abonnement annuel bénéficie de 15 % de réduction par rapport à douze mensualités.
-            Il est payé en une fois. Le quota mensuel d'images continue de se renouveler chaque mois.
+            L'abonnement annuel bénéficie de 15 % de réduction par rapport à douze mensualités. Il
+            est payé en une fois. Le quota mensuel d'images continue de se renouveler chaque mois.
             Le paiement en ligne doit être activé avant la commercialisation.
           </p>
         </details>
       </section>
-      <footer class="footer">NovaIA · Imortal Corp · Tarifs proposés, sous réserve d'activation de la facturation</footer>
+      <footer class="footer">
+        NovaIA · Imortal Corp · Tarifs proposés, sous réserve d'activation de la facturation
+      </footer>
     </main>
     <script>
       let annual = false;
@@ -426,8 +485,19 @@
             minimumFractionDigits: amount % 1 ? 2 : 0,
             maximumFractionDigits: 2,
           });
-          el.innerHTML = formatted + '€ <small>' +
-            (annual ? (amount === 0 ? '/ an' : '/ an · soit ' + (amount / 12).toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €/mois') : '/ mois') +
+          el.innerHTML =
+            formatted +
+            '€ <small>' +
+            (annual
+              ? amount === 0
+                ? '/ an'
+                : '/ an · soit ' +
+                  (amount / 12).toLocaleString('fr-FR', {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2,
+                  }) +
+                  ' €/mois'
+              : '/ mois') +
             '</small>';
         });
         periodButton.textContent = annual
