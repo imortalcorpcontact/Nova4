@@ -389,7 +389,8 @@ export default function App() {
         }),
       });
       const data = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(data.error || data.detail || 'Erreur serveur (' + response.status + ').');
+      if (!response.ok)
+        throw new Error(data.error || data.detail || 'Erreur serveur (' + response.status + ').');
       const assistantReply = data.reply ?? data.response ?? data.choices?.[0]?.message?.content;
       if (typeof assistantReply !== 'string') throw new Error('Réponse invalide reçue du serveur.');
       setChats((prev) =>
@@ -1150,8 +1151,8 @@ export default function App() {
                     placeholder="https://nova5-imortal-corp.vercel.app"
                   />
                   <small className="field-help">
-                    Ex. : https://nova5-imortal-corp.vercel.app. L'adresse est enregistrée
-                    dans ce navigateur.
+                    Ex. : https://nova5-imortal-corp.vercel.app. L'adresse est enregistrée dans ce
+                    navigateur.
                   </small>
                   <div className="privacy-card">
                     <AlertCircle size={18} />
