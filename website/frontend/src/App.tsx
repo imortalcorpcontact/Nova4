@@ -43,7 +43,7 @@ type Preferences = {
   useOtherChats: boolean;
   trainingConsent: boolean;
 };
-const DEFAULT_API = import.meta.env.VITE_NOVA_API_URL || 'http://127.0.0.1:8000';
+const DEFAULT_API = import.meta.env.VITE_NOVA_API_URL || 'https://nova5-imortal-corp.vercel.app';
 const STORAGE_KEY = 'nova4_conversations_v2';
 const PREFS_KEY = 'nova4_preferences_v1';
 const DEFAULT_PREFS: Preferences = {
@@ -124,7 +124,7 @@ function downloadText(name: string, content: string, type = 'application/json') 
 }
 
 export default function App() {
-  const [apiUrl, setApiUrl] = useState(() => readLocal('nova4_api_url', DEFAULT_API));
+  const [apiUrl, setApiUrl] = useState(() => readLocal('nova5_api_url', DEFAULT_API));
   const [chats, setChats] = useState<Chat[]>(loadChats);
   const [activeId, setActiveId] = useState(() => loadChats()[0]?.id || '');
   const [prefs, setPrefs] = useState<Preferences>(loadPrefs);
@@ -167,10 +167,10 @@ export default function App() {
     persistLocal(PREFS_KEY, JSON.stringify(prefs));
   }, [prefs]);
   useEffect(() => {
-    persistLocal('nova4_api_url', apiUrl);
+    persistLocal('nova5_api_url', apiUrl);
     let alive = true;
     const check = () =>
-      fetch(apiUrl.replace(/\/$/, '') + '/health', { signal: AbortSignal.timeout(7000) })
+      fetch(apiUrl.replace(/\/$/, '') + '/api/health', { signal: AbortSignal.timeout(7000) })
         .then(async (r) => {
           if (!r.ok) throw new Error('API indisponible');
           return r.json();
@@ -178,7 +178,7 @@ export default function App() {
         .then((data) => {
           if (alive) {
             setOnline(true);
-            setModelReady(Boolean(data.model_loaded));
+            setModelReady(Boolean(data.upstream?.model_loaded ?? data.model_loaded));
           }
         })
         .catch(() => {
@@ -389,14 +389,15 @@ export default function App() {
         }),
       });
       const data = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(data.detail || 'Erreur serveur (' + response.status + ').');
-      if (typeof data.reply !== 'string') throw new Error('Réponse invalide reçue du serveur.');
+      if (!response.ok) throw new Error(data.error || data.detail || 'Erreur serveur (' + response.status + ').');
+      const assistantReply = data.reply ?? data.response ?? data.choices?.[0]?.message?.content;
+      if (typeof assistantReply !== 'string') throw new Error('Réponse invalide reçue du serveur.');
       setChats((prev) =>
         prev.map((c) =>
           c.id === chat!.id
             ? {
                 ...c,
-                messages: [...next, { role: 'assistant', content: data.reply }],
+                messages: [...next, { role: 'assistant', content: assistantReply }],
                 updatedAt: Date.now(),
               }
             : c
@@ -417,7 +418,7 @@ export default function App() {
                     {
                       role: 'assistant',
                       content:
-                        "Je n'arrive pas à obtenir une réponse de Nova4.\n\nDétail : " + reason,
+                        "Je n'arrive pas à obtenir une réponse de Nova5.\n\nDétail : " + reason,
                     },
                   ],
                   updatedAt: Date.now(),
@@ -1146,10 +1147,10 @@ export default function App() {
                     className="api-input"
                     value={apiUrl}
                     onChange={(e) => setApiUrl(e.target.value)}
-                    placeholder="https://adresse-de-ton-api"
+                    placeholder="https://nova5-imortal-corp.vercel.app"
                   />
                   <small className="field-help">
-                    Ex. : adresse Cloudflare Tunnel ou serveur hébergé. L'adresse est enregistrée
+                    Ex. : https://nova5-imortal-corp.vercel.app. L'adresse est enregistrée
                     dans ce navigateur.
                   </small>
                   <div className="privacy-card">
